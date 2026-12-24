@@ -467,7 +467,7 @@ dl div {
   }
   @keyframes appear {
     from {
-      opacity: 0.45;
+      opacity: 1;
       transform: translateY(9px);
     }
   }
@@ -1139,3 +1139,4 @@ footer {
     color: #171915;
   }
 }
+
