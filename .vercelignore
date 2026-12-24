@@ -1,0 +1,7 @@
+node_modules
+dist
+check.cjs
+.github
+*.html
+*.log
+.env*

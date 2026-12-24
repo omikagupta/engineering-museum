@@ -1,1 +1,29 @@
-# engineering-museum
+# The Engineering Museum
+
+[Visit the portfolio](https://omika-engineering-museum.vercel.app/) · [Exhibition](https://omika-engineering-museum.vercel.app/projects) · [Résumé](https://omika-engineering-museum.vercel.app/resume)
+
+A static, eleven-page React and TypeScript portfolio for Omika Gupta. Vite bundles Tailwind, self-hosted fonts, Lucide icons and progressive interactions. Pages work without client-side rendering. The gallery supports keyboard navigation, an index, search, filters and a vertical layout for narrow screens or reduced motion.
+
+## Development
+
+Use Node 24 or newer. Install with npm ci, then start with npm run dev. Run npm run build to typecheck, render the HTML and compile dist. Rerun the renderer after changing the TSX or portfolio data.
+
+- render.tsx generates the entrance, exhibition, three independent project catalogues, about, research, experience, skills, résumé and contact.
+- projects.ts holds the portfolio data and professional links.
+- main.ts adds the floor plan, filtering and gallery interaction.
+- style.css includes responsive layouts, print styles and reduced motion support.
+- vercel.json enables extensionless URLs and redirects the old project links.
+
+## Checks
+
+Run npm test after building. Local runs use Chrome. CI installs Playwright Chromium. Set SITE to the full production URL to test an existing deployment. The suite checks direct requests, desktop refreshes, page metadata, layout, the floor plan, project filters, navigation, history, the PDF and a JavaScript-disabled gallery. Automated axe checks cover desktop pages and supplement manual accessibility checks.
+
+The public PDF is generated from the résumé page using print styles. When updating, run the smoke suite locally with CAPTURE=1 and a writable sibling work directory, inspect the PDF and social image, then rebuild. Keep private source documents outside the repository.
+
+## Publishing
+
+The current static production deployment uses Vercel Hobby. Deploy the production build with vercel.json in its root. GitHub Actions checks pushes and pull requests. Publishing is separate from CI.
+
+## Attribution
+
+The entrance uses generated museum artwork. Project imagery comes from RepoBrain’s dependency graph, Signal Check’s result screen and the public Maritime Ledger interface. Project evaluation results reflect the author's résumé, distinct from the tests for this website. The research page links to IEEE Xplore. Design inspiration came from the [Profilix Architectural Museum](https://profilix.site/templates/portfolio/architectural-museum).

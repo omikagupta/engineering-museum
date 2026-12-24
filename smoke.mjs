@@ -1,0 +1,160 @@
+import { chromium } from "playwright";
+import { preview } from "vite";
+import sharp from "sharp";
+import AxeBuilder from "@axe-core/playwright";
+import assert from "node:assert/strict";
+import { copyFileSync } from "node:fs";
+const server = process.env.SITE
+  ? null
+  : await preview({ preview: { port: 4199 } });
+const base = process.env.SITE || server.resolvedUrls.local[0];
+const capture = !process.env.SITE && process.env.CAPTURE;
+const browser = await chromium.launch({
+  channel: process.env.CI ? undefined : "chrome",
+});
+const paths = [
+  "/resume",
+  "/",
+  "/projects",
+  "/projects/repobrain",
+  "/projects/razorrecon",
+  "/projects/signal-check",
+  "/about",
+  "/research",
+  "/experience",
+  "/skills",
+  "/contact",
+];
+const links = new Set();
+try {
+  for (const width of [1440, 390, 820]) {
+    const context = await browser.newContext({
+      baseURL: base,
+      viewport: { width, height: 900 },
+      hasTouch: width === 390,
+      reducedMotion: width === 820 ? "reduce" : "no-preference",
+    });
+    const p = await context.newPage();
+    p.setDefaultTimeout(10000);
+    p.on("pageerror", (e) => {
+      console.log(e);
+      process.exitCode = 1;
+    });
+    const titles = new Set();
+    for (const path of paths) {
+      console.log(width, path);
+      assert.equal((await p.goto(path)).status(), 200);
+      assert.equal(new URL(p.url()).pathname, path);
+      if (width === 1440) assert.equal((await p.reload()).status(), 200);
+      await p.evaluate(() => document.fonts.ready);
+      assert.equal(await p.locator("h1").count(), 1);
+      assert.equal(
+        new URL(await p.locator("link[rel=canonical]").getAttribute("href"))
+          .pathname,
+        path,
+      );
+      titles.add(await p.title());
+      for (const href of await p
+        .locator("a")
+        .evaluateAll((as) => as.map((a) => a.getAttribute("href"))))
+        links.add(href);
+      if (capture && width === 1440 && path === "/resume") {
+        await p.pdf({
+          path: "public/omika-gupta.pdf",
+          format: "A4",
+          margin: { top: "14mm", bottom: "14mm", left: "15mm", right: "15mm" },
+        });
+        copyFileSync("public/omika-gupta.pdf", "dist/omika-gupta.pdf");
+      }
+      if (capture && width !== 820) {
+        await p.waitForTimeout(570);
+        const shot = await p.screenshot();
+        await sharp(shot)
+          .resize(Math.min(width, 750))
+          .toFile("../work/new" + width + path.replaceAll("/", "-") + ".jpg");
+        if (path === "/" && width === 1440) {
+          await sharp(shot).resize(1200, 630).toFile("public/cover.jpg");
+          copyFileSync("public/cover.jpg", "dist/cover.jpg");
+        }
+      }
+      if (
+        !(await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ))
+      ) {
+        console.log("overflow", path, width);
+        process.exitCode = 1;
+      }
+      if (width === 1440) {
+        const { violations } = await new AxeBuilder({ page: p })
+          .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+          .analyze();
+        for (const v of violations)
+          console.log(v.id, v.nodes[0].target, v.nodes[0].failureSummary);
+        if (violations.length) process.exitCode = 1;
+      }
+      await p.locator(".map").click();
+      assert(await p.locator("#plan").isVisible());
+      await p.keyboard.press("Escape");
+      assert(!(await p.locator("#plan").isVisible()));
+    }
+    assert.equal(titles.size, paths.length);
+    await p.locator(".map").click();
+    await p.locator('#plan a[href="/"]').click();
+    await p.locator(".intro .button").click();
+    await p.waitForURL("**/projects");
+    const search = p.locator("input");
+    await search.fill("FastAPI");
+    assert.equal(await p.locator("article:visible").count(), 2);
+    await search.fill("no match");
+    assert(await p.locator("#empty").isVisible());
+    await search.fill("");
+    await p.locator(".filters button").last().click();
+    assert.equal(await p.locator("article:visible").count(), 1);
+    await p.locator(".filters button").first().click();
+    if (width === 1440) {
+      await p.locator(".modes button").last().click();
+      assert(await p.locator(".tiles").isVisible());
+      await p.locator(".modes button").first().click();
+      await p.locator(".controls a").first().click();
+      await p.waitForTimeout(900);
+      await p.keyboard.press("ArrowRight");
+      await p.waitForFunction(
+        () => document.querySelector(".track").scrollLeft > innerWidth * 0.95,
+      );
+      await p.locator(".controls button").last().click();
+      await p.waitForTimeout(900);
+      await p.locator(".controls button").first().click();
+      await p.waitForTimeout(900);
+    }
+    const link = p.locator("#room1 .button");
+    if (width === 390) await link.tap();
+    else await link.click();
+    await p.waitForURL("**/projects/signal-check");
+    await p.locator(".note .button").click();
+    await p.waitForURL("**/projects/razorrecon");
+    await p.goBack();
+    assert.equal(new URL(p.url()).pathname, "/projects/signal-check");
+    await context.close();
+  }
+  for (const l of links)
+    if (l.startsWith("/") && !l.endsWith(".pdf"))
+      assert(paths.includes(l.split("#")[0]), l);
+  console.log(
+    "Links",
+    Array.from(links).filter((l) => l.startsWith("http")),
+  );
+  const ctx = await browser.newContext({
+    javaScriptEnabled: false,
+    baseURL: base,
+  });
+  const pdf = await ctx.request.get("/omika-gupta.pdf");
+  assert.equal((await pdf.body()).subarray(0, 4).toString(), "%PDF");
+  const p = await ctx.newPage();
+  await p.goto("/projects");
+  assert.equal(await p.locator("article").count(), 3);
+  console.log("Complete", process.exitCode || 0);
+} finally {
+  await browser.close();
+  await server?.close();
+}
