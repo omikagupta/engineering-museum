@@ -29,23 +29,11 @@ const track = select(".track");
     if (e.key === "Escape" && plan.matches(".open")) openPlan(false);
   });
 }
-const stone = select(".stone");
-if (stone)
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (matchMedia("(prefers-reduced-motion:no-preference)").matches)
-        stone.style.transform =
-          "translateY(" + Math.min(scrollY * 0.06, 28) + "px)";
-    },
-    { passive: true },
-  );
 if (track) {
   const mobile = matchMedia(
     "(max-width:760px), (prefers-reduced-motion:reduce)",
   );
-  const rack = all(".rack button"),
-    modes = all(".modes button"),
+  const modes = all(".modes button"),
     filters = all(".filters button"),
     search = select("input") as HTMLInputElement;
   let active = 0,
@@ -57,7 +45,7 @@ if (track) {
   }
   function show(i: number) {
     active = i;
-    press(rack, i);
+
     all(".controls a").forEach((b, j) => {
       if (i === j) b.setAttribute("aria-current", "step");
       else b.removeAttribute("aria-current");
@@ -73,7 +61,7 @@ if (track) {
         r
           .textContent!.toLowerCase()
           .includes(search.value.trim().toLowerCase());
-      r.hidden = rack[i].hidden = all(".controls a")[i].hidden = !match;
+      r.hidden = all(".controls a")[i].hidden = !match;
       if (match) visible.push(i);
     });
     select("#empty").hidden = !!visible.length;
@@ -88,7 +76,6 @@ if (track) {
         ],
       );
   };
-  rack.forEach((b, i) => (b.onclick = () => show(i)));
   modes.forEach(
     (b, i) =>
       (b.onclick = () => {
@@ -136,18 +123,6 @@ if (track) {
       move(e.key === "ArrowRight" ? 1 : -1);
     }
   };
-  track.addEventListener(
-    "scroll",
-    () => {
-      if (!mobile.matches && !grid)
-        rooms.forEach((r) => {
-          const dx = (r.offsetLeft - track.scrollLeft) * 0.04;
-          r.querySelector<HTMLElement>(".frame")!.style.translate =
-            Math.max(-24, Math.min(24, dx)) + "px 0";
-        });
-    },
-    { passive: true },
-  );
   window.addEventListener("resize", () => show(active));
   if (/^#room[012]$/.test(location.hash)) active = Number(location.hash.at(-1));
   refresh();

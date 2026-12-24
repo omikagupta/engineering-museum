@@ -58,7 +58,12 @@ try {
         .locator("a")
         .evaluateAll((as) => as.map((a) => a.getAttribute("href"))))
         links.add(href);
-      if (capture && width === 1440 && path === "/resume") {
+      if (
+        capture &&
+        process.env.PRINT_CV &&
+        width === 1440 &&
+        path === "/resume"
+      ) {
         await p.pdf({
           path: "public/omika-gupta.pdf",
           format: "A4",
@@ -101,7 +106,7 @@ try {
     assert.equal(titles.size, paths.length);
     await p.locator(".map").click();
     await p.locator('#plan a[href="/"]').click();
-    await p.locator(".intro .button").click();
+    await p.locator(".rule .button").click();
     await p.waitForURL("**/projects");
     const search = p.locator("input");
     await search.fill("FastAPI");
@@ -120,7 +125,9 @@ try {
       await p.waitForTimeout(900);
       await p.keyboard.press("ArrowRight");
       await p.waitForFunction(
-        () => document.querySelector(".track").scrollLeft > innerWidth * 0.95,
+        () =>
+          document.querySelector(".track").scrollLeft >
+          document.querySelector(".track").clientWidth * 0.95,
       );
       await p.locator(".controls button").last().click();
       await p.waitForTimeout(900);
@@ -131,14 +138,22 @@ try {
     if (width === 390) await link.tap();
     else await link.click();
     await p.waitForURL("**/projects/signal-check");
-    await p.locator(".note .button").click();
+    await p.locator(".note .next").click();
     await p.waitForURL("**/projects/razorrecon");
     await p.goBack();
     assert.equal(new URL(p.url()).pathname, "/projects/signal-check");
     await context.close();
   }
+  const imageContext = await browser.newContext({ baseURL: base });
+  async function contextImage(l) {
+    const res = await imageContext.request.get(l);
+    return res.headers()["content-type"]?.split(";")[0];
+  }
   for (const l of links)
-    if (l.startsWith("/") && !l.endsWith(".pdf"))
+    if (l.endsWith(".webp")) {
+      const res = await contextImage(l);
+      assert.equal(res, "image/webp");
+    } else if (l.startsWith("/") && !l.endsWith(".pdf"))
       assert(paths.includes(l.split("#")[0]), l);
   console.log(
     "Links",

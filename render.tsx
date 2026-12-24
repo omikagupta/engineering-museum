@@ -5,8 +5,6 @@ import {
   ArrowRight,
   ArrowLeft,
   ArrowUpRight,
-  ArrowDown,
-  Map,
   Download,
   X,
   Landmark,
@@ -25,8 +23,7 @@ import {
 } from "./projects";
 const brand = (
   <a className="brand" href="/">
-    <Landmark size={32} strokeWidth={1.4} />
-    The Engineering Museum
+    Omika Gupta
   </a>
 );
 function Links({ i }: { i: number }) {
@@ -43,32 +40,59 @@ function Links({ i }: { i: number }) {
     </div>
   );
 }
+
+const summary = [
+  "Follow a function from its definition to the files that depend on it, all at one Git commit.",
+  "Check a message or URL and see which details triggered a warning.",
+  "Match payments to settlements and trace discrepancies to the original ledger entries.",
+];
+function Plate({
+  i,
+  dark = false,
+  lazy = false,
+}: {
+  i: number;
+  dark?: boolean;
+  lazy?: boolean;
+}) {
+  const p = projects[i],
+    src = dark ? "graph" : String(i + 1);
+  return (
+    <figure>
+      <a
+        href={"/" + src + ".webp"}
+        aria-label={"Open full-size screenshot of " + p.title}
+      >
+        <img
+          loading={lazy ? "lazy" : "eager"}
+          src={"/" + src + ".webp"}
+          srcSet={"/" + src + "-small.webp 640w, /" + src + ".webp 1440w"}
+          sizes="(max-width:760px) 92vw, 60vw"
+          alt={p.alt}
+        />
+      </a>
+      <figcaption>
+        {dark ? "RepoBrain V2 · Tomli dependency graph" : p.alt}
+        <span>Full size ↗</span>
+      </figcaption>
+    </figure>
+  );
+}
 function Room({ i }: { i: number }) {
-  let p = projects[i],
-    url = "/projects/" + p.slug;
+  const p = projects[i];
   return (
     <article id={"room" + i}>
-      <div>
-        <a className="frame" href={url}>
-          <img
-            loading="lazy"
-            srcSet={`/${i + 1}-small.webp 640w, /${i + 1}.webp 1440w`}
-            sizes="(max-width:760px) 82vw, 46vw"
-            src={"/" + (i + 1) + ".webp"}
-            alt={p.alt}
-          />
-        </a>
-        <div className="plaque">
-          OG / 0{i + 1}　 ·　 {p.kind}
-          <span>{p.flow.join(" → ")}</span>
-        </div>
+      <div className="frame">
+        <Plate i={i} dark={i === 0} lazy={i > 0} />
       </div>
       <div>
-        <small>Exhibition　 /　 Room 0{i + 1}</small>
+        <small>
+          0{i + 1} / {p.kind}
+        </small>
         <h2>{p.title}</h2>
-        <p>{p.problem}</p>
+        <p>{summary[i]}</p>
         <div className="stack">{p.stack}</div>
-        <a className="button" href={url}>
+        <a className="button" href={"/projects/" + p.slug}>
           View case study <ArrowRight />
         </a>
         <Links i={i} />
@@ -133,16 +157,16 @@ function Header({ path }: { path: string }) {
             </a>
           ))}
         </nav>
-        <a href="#plan" className="map" aria-label="Floor plan">
-          <Map size={20} /> Floor plan
+        <a href="#plan" className="map" aria-label="Menu">
+          Menu
         </a>
       </header>
       <section id="plan" aria-labelledby="guide">
-        <a className="close" href="#main" aria-label="Close floor plan">
+        <a className="close" href="#main" aria-label="Close menu">
           <X />
         </a>
-        <small>Visitor guide</small>
-        <h2 id="guide">Floor plan</h2>
+
+        <h2 id="guide">Menu</h2>
         <div className="rooms">
           {["", ...wings].map((w, i) => (
             <a
@@ -150,11 +174,11 @@ function Header({ path }: { path: string }) {
               aria-current={path === w ? "page" : undefined}
               href={"/" + w}
             >
-              0{i}　{names[i - 1] || "Entrance"}
+              {names[i - 1] || "Home"}
             </a>
           ))}
         </div>
-        <small>Project rooms</small>
+        <small>Case studies</small>
         {projects.map((p) => (
           <a key={p.slug} href={"/projects/" + p.slug}>
             {p.title} ↗
@@ -164,43 +188,51 @@ function Header({ path }: { path: string }) {
     </>
   );
 }
+
 function Home() {
   return (
     <>
-      <section id="Entrance">
-        <div className="stone" />
-        <div className="intro">
-          <small>
-            <i /> Portfolio　 /　 2026
-          </small>
-          <h1>
-            OMIKA
-            <br />
-            GUPTA
-          </h1>
-          <div className="role">
-            Software Engineer <b>·</b> AI &amp; ML
-          </div>
+      <section className="intro">
+        <h1>Omika Gupta</h1>
+        <div>
           <p>
-            I build tools for reading code, screening suspicious messages and
-            reconciling payments. I’m seeking a software engineering internship.
+            Computer science student at Chandigarh University, specialising in
+            AI &amp; ML. I’m looking for a software engineering internship.
           </p>
-          <a className="button" href="/projects">
-            Enter the Exhibition <ArrowRight />
-          </a>
-          <a className="secondary" href="/resume">
-            Résumé ↗
-          </a>
+          <div className="links">
+            <a href="/resume">
+              Résumé <ArrowUpRight />
+            </a>
+            <a href={github}>
+              GitHub <ArrowUpRight />
+            </a>
+          </div>
         </div>
       </section>
-      <div className="sill">
-        <small>
-          <span /> Entrance Hall
-        </small>
-        <a href="/projects">
-          Browse projects <ArrowRight size={16} />
+      <div className="rule">
+        <h2>Selected projects</h2>
+        <a className="button" href="/projects">
+          All projects <ArrowRight />
         </a>
-        <small>01 — 03　 /　 Selected works</small>
+      </div>
+      <section className="spread" aria-label="Selected case studies">
+        <Plate i={0} dark />
+        <div className="index">
+          {projects.map((p, i) => (
+            <a key={p.slug} href={"/projects/" + p.slug}>
+              <small>0{i + 1}</small>
+              <div>
+                <h3>{p.title}</h3>
+                <p>{summary[i]}</p>
+              </div>
+              <ArrowUpRight />
+            </a>
+          ))}
+        </div>
+      </section>
+      <div className="reading">
+        <small>Research　/　IEEE ICICIS 2026</small>
+        <a href="/research">{paper} ↗</a>
       </div>
     </>
   );
@@ -208,10 +240,9 @@ function Home() {
 function Gallery() {
   return (
     <>
-      <h1 className="sr-only">Project exhibition</h1>
-      <section id="Exhibition" aria-label="Project exhibition">
+      <h1 className="collectionTitle">Projects</h1>
+      <section id="Exhibition" aria-label="Projects">
         <div className="heading">
-          <small>Selected works</small>
           <div className="modes">
             <button aria-pressed="true">
               <Monitor />
@@ -241,15 +272,6 @@ function Gallery() {
           </div>
         </div>
         <div className="deck">
-          <div className="rack">
-            {projects.map((p, i) => (
-              <button key={p.slug}>
-                <small>Room 0{i + 1}</small>
-                {p.title}
-                <ArrowRight />
-              </button>
-            ))}
-          </div>
           <div className="display">
             <p id="empty" role="status" hidden>
               No matching projects. Try a different term or select All.
@@ -260,7 +282,7 @@ function Gallery() {
               ))}
             </div>
             <div className="controls">
-              <button aria-label="Previous room">
+              <button aria-label="Previous project">
                 <ArrowLeft />
               </button>
               {projects.map((p, i) => (
@@ -268,7 +290,7 @@ function Gallery() {
                   0{i + 1}
                 </a>
               ))}
-              <button aria-label="Next room">
+              <button aria-label="Next project">
                 <ArrowRight />
               </button>
             </div>
@@ -278,79 +300,146 @@ function Gallery() {
     </>
   );
 }
+
 function Diagram({ steps }: { steps: string[] }) {
   return (
     <ol className="diagram">
-      {steps.map((f, i) => (
-        <li key={f}>
-          <small>0{i + 1}</small>
-          {f}
-        </li>
+      {steps.map((f) => (
+        <li key={f}>{f}</li>
       ))}
     </ol>
+  );
+}
+function Architecture({ i }: { i: number }) {
+  const chains = [
+    [
+      ["GitHub commit", "Source files", "Worker · Tree-sitter", "Static graph"],
+      ["Snapshot", "IndexedDB", "React + Cytoscape.js"],
+    ],
+    [
+      ["Text or URL", "Rule engine", "Evidence", "Risk report"],
+      ["Labelled email data", "Offline classifiers", "Held-out evaluation"],
+    ],
+    [
+      [
+        "CSV records",
+        "Validate rows",
+        "Match transactions",
+        "Flag discrepancies",
+      ],
+      ["Exception ID", "Source records", "Evidence-linked report"],
+    ],
+  ];
+  const labels = [
+    ["Static analysis in the browser", "Local storage and display"],
+    ["Screening", "Separate research pipeline"],
+    ["Reconciliation", "Investigation"],
+  ];
+  return (
+    <section className="architecture">
+      <h2>System architecture</h2>
+      {chains[i].map((steps, j) => (
+        <div key={j}>
+          <small>{labels[i][j]}</small>
+          <Diagram steps={steps} />
+        </div>
+      ))}
+      <p>{projects[i].design}</p>
+    </section>
   );
 }
 function Note({ i }: { i: number }) {
   const p = projects[i],
     next = projects[(i + 1) % 3];
-  const architecture = [
-    [
-      "GitHub snapshot",
-      "Tree-sitter in a Web Worker",
-      "IndexedDB",
-      "React + Cytoscape.js",
-    ],
-    [
-      "React input",
-      "FastAPI screening rules",
-      "Evidence report",
-      "Account history in PostgreSQL",
-    ],
-    [
-      "CSV upload",
-      "FastAPI validation",
-      "PostgreSQL ledger",
-      "React investigation view",
-    ],
-  ];
+  const heading = (
+    <div className="headline">
+      <small>
+        {p.kind}　 /　 {dates[i]}
+      </small>
+      <h1>{p.title}</h1>
+      <p>{summary[i]}</p>
+      <Links i={i} />
+    </div>
+  );
+  const workflow = (
+    <section className="workflow">
+      <h2>
+        {
+          [
+            "Reading a repository",
+            "Reading a warning",
+            "Investigating a discrepancy",
+          ][i]
+        }
+      </h2>
+      <p>{p.detail}</p>
+    </section>
+  );
+  const outcomes = (
+    <section className="outcome">
+      <h2>
+        {["Analysis scope", "Offline evaluation", "Validation and testing"][i]}
+      </h2>
+      <p>{p.result}</p>
+    </section>
+  );
   return (
     <div className={"note n" + i}>
       <a className="back" href={"/projects#room" + i}>
-        ← Project exhibition
+        ← Projects
       </a>
-      <small>
-        Curator’s note　/　0{i + 1}　/　{dates[i]}
-      </small>
-      <h1>{p.title}</h1>
-      <p className="lead">{p.problem}</p>
-      <Links i={i} />
-      <figure>
-        <img src={"/" + (i + 1) + ".webp"} alt={p.alt} />
-        <figcaption>
-          Fig. 0{i + 1}　 /　 {p.alt}
-        </figcaption>
-      </figure>
-      <div className="stack">{p.stack}</div>
-      <h2>System architecture</h2>
-      <Diagram steps={architecture[i]} />
-      <div className="essays">
+      {i === 0 ? (
+        <>
+          <div className="opening">
+            {heading}
+            <Plate i={0} dark />
+          </div>
+          <div className="split">
+            {workflow}
+            <Plate i={0} lazy />
+          </div>
+          <Architecture i={0} />
+          {outcomes}
+        </>
+      ) : i === 1 ? (
+        <>
+          <div className="opening">
+            {heading}
+            <Plate i={1} />
+            {workflow}
+          </div>
+          <div className="split">
+            <Architecture i={1} />
+            {outcomes}
+          </div>
+        </>
+      ) : (
+        <>
+          {heading}
+          <Plate i={2} />
+          <div className="split">
+            {workflow}
+            {outcomes}
+          </div>
+          <Architecture i={2} />
+        </>
+      )}
+      <dl className="spec">
         {[
-          ["The solution", p.goal],
-          ["User workflow", p.detail],
-          ["Engineering decisions", p.design],
-          ["Challenges & security", p.limit],
-          ["Results", p.result],
-          ["Public access", p.status],
-          ["What I learned", p.lesson],
+          ["Design decision", p.goal + " " + p.lesson],
+          ["Security and limits", p.limit],
+          ["Technology", p.stack],
+          ["Availability", p.status],
         ].map(([k, v]) => (
           <div key={k}>
-            <h2>{k}</h2>
-            <p>{v}</p>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
           </div>
         ))}
-      </div>
-      <a className="button" href={"/projects/" + next.slug}>
-        Next · {next.title}
+      </dl>
+      <Links i={i} />
+      <a className="button next" href={"/projects/" + next.slug}>
+        Next project　 {next.title}
         <ArrowRight />
       </a>
     </div>
@@ -416,19 +505,17 @@ function CV() {
 function Wing({ i }: { i: number }) {
   const title = [
     "",
-    "The Architect’s Desk",
-    "Research Wing",
+    "About",
+    "Research",
     "Open source",
-    "The Workshop",
+    "Skills",
     "",
     "Get in touch",
   ][i];
   return (
     <section className={"folio page" + i}>
       <div className="folioTitle">
-        <small>
-          0{i + 1}　 /　 {names[i]}
-        </small>
+        <small>Omika Gupta　 /　 {names[i]}</small>
         <h1>{title}</h1>
       </div>
       <div className="folioBody">
@@ -436,9 +523,8 @@ function Wing({ i }: { i: number }) {
           <>
             <h2>Omika Gupta</h2>
             <p>
-              I’m a computer science student seeking a software engineering
-              internship. My projects explore a common question. How can a
-              reader check what a piece of software tells them?
+              I study computer science at Chandigarh University. I’m interested
+              in how people verify the answers software gives them.
             </p>
             <p>
               RepoBrain links a graph to lines of code. Signal Check explains a
@@ -545,7 +631,7 @@ for (const path of pages) {
   const i = wings.indexOf(path),
     j = projects.findIndex((p) => "projects/" + p.slug === path);
   const title =
-    (projects[j]?.title || names[i] || "The Engineering Museum") +
+    (projects[j]?.title || names[i] || "Software engineering") +
     " — Omika Gupta";
   const desc =
     projects[j]?.problem ||
@@ -578,22 +664,6 @@ for (const path of pages) {
               }
             />
             <link rel="stylesheet" href="/style.css" />
-            {!path && (
-              <>
-                <link
-                  rel="preload"
-                  as="image"
-                  href="/hall-small.webp"
-                  media="(max-width:760px)"
-                />
-                <link
-                  rel="preload"
-                  as="image"
-                  href="/hall.webp"
-                  media="(min-width:761px)"
-                />
-              </>
-            )}
           </head>
           <body>
             <Header path={path} />
@@ -610,14 +680,13 @@ for (const path of pages) {
                 <Wing i={i} />
               )}
             </main>
-            {path && (
-              <footer>
-                <a href="/">← Entrance</a>
-                <a href="/projects">Projects</a>
-                <a href="/resume">Résumé</a>
-                <a href="/contact">Contact</a>
-              </footer>
-            )}
+
+            <footer>
+              <a href="/">Home</a>
+              <a href="/projects">Projects</a>
+              <a href="/resume">Résumé</a>
+              <a href="/contact">Contact</a>
+            </footer>
             <script type="module" src="/main.ts" />
           </body>
         </html>,
