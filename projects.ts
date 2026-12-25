@@ -16,22 +16,22 @@ export const projects = [
     design:
       "A public GitHub import resolves to a commit. A Web Worker parses selected files with Tree-sitter. React reads the saved snapshot from IndexedDB and Cytoscape.js draws the graph.",
     detail:
-      "Try the Tomli sample. Find parse_value in Analyse, follow its dependencies, then switch to Learn for setup references and a reading roadmap. Progress stays in this browser.",
+      "In the Tomli sample, search for parse_value in Analyse. Check the cited source, then switch to Learn to follow the project roadmap. Progress stays in this browser.",
     limit:
       "Imports cover Python, JavaScript, TypeScript, Java, C and C++. Resource limits, cancellation and concurrency controls keep the browser responsive during imports. Source is parsed without execution, so dynamic calls can be missing.",
     result:
-      "Six languages supported across Python, Java, JavaScript, TypeScript, C and C++. Browser-side processing removes hosted backend costs for the public educational demo.",
+      "The browser analyses Python, Java, JavaScript, TypeScript, C and C++. The public build requires no hosted analysis backend.",
     lesson:
       "A graph is most useful when every connection gives the reader a way back to the source.",
     status:
-      "Public browser demo. Persistent private workspaces require the local FastAPI and PostgreSQL edition.",
+      "Try Tomli or import a bounded public repository. Private workspaces require the separate local backend.",
   },
   {
     slug: "signal-check",
     title: "Signal Check",
     kind: "Security engineering",
     repo: "ai-scam-phishing-detector",
-    demo: "https://ai-scam-phishing-detector-lyart.vercel.app/",
+    demo: "https://ai-scam-phishing-detector-lyart.vercel.app/scan",
     alt: "Signal Check screening result with evidence and guidance",
     problem:
       "A suspicious message demands a quick decision. Signal Check explains which words and URL features deserve a closer look.",
@@ -46,18 +46,18 @@ export const projects = [
     limit:
       "Skipping redirects and destination requests protects privacy but leaves hidden content unexamined. The full service uses authentication, session management, owner-scoped queries, CSRF checks and secure session cookies. Retention policies and encrypted backups support recovery targets of 24 hours for data loss and four hours for service restoration.",
     result:
-      "Offline experiments on held-out Spanish email data reported 0.991 average precision and 0.919 F1. These scores describe the experimental classifiers only. The public screening experience uses rules.",
+      "Character SVM on SpaPhish achieved 0.991 average precision on selection data and 0.919 F1 on the reused Spanish 2025 holdout. Inference was not approved.",
     lesson:
       "A rule can identify a reason for caution. An empty result cannot establish that a link is safe.",
     status:
-      "Public screening interface. The full account and recovery service remains locally validated. Use sample text only.",
+      "Anonymous screening uses rules. Accounts and model inference are disabled. Firewall acceptance remains pending.",
   },
   {
     slug: "razorrecon",
     title: "RazorRecon AI",
     kind: "Financial systems",
     repo: "razorrecon-ai",
-    demo: "https://razorrecon-ai.vercel.app/",
+    demo: "https://razorrecon-ai.vercel.app/#synthetic-demo",
     alt: "Maritime Ledger public reconciliation workspace introduction",
     problem:
       "When payments and settlements disagree, finance teams need to trace each discrepancy back to its ledger entries.",
@@ -71,34 +71,34 @@ export const projects = [
     limit:
       "AI can help explain an exception, but it never decides the financial result. Separating calculation from explanation adds validation work and keeps monetary decisions reproducible. Argon2id password hashing, email verification and rate limiting protect the full service.",
     result:
-      "215 Pytest integration tests, 15 Vitest unit tests and 18 Playwright end-to-end tests. The evaluation passed 97 amount validations, 152 citation checks and 108 adversarial cases.",
+      "Security branch CI recorded 215 Pytest, 15 Vitest and 18 Playwright passes. The Pytest total includes unit and integration tests.",
     lesson:
       "Keeping the calculation independent lets a reviewer challenge a narrative without changing the ledger.",
     status:
-      "Public Maritime Ledger preview with a synthetic demo. Production financial records are outside this exhibition.",
+      "Maritime Ledger exposes synthetic records. The protected workspace and its security controls are documented on a separate branch, not demonstrated by this public page.",
   },
 ];
 export const skills = [
-  ["Languages", "Java, Python, JavaScript, TypeScript, SQL, C++"],
+  ["Primary languages", "Java, Python"],
   [
-    "Frameworks & APIs",
-    "FastAPI, React, REST APIs, API design, Tree-sitter, Cytoscape.js",
+    "Backend engineering",
+    "FastAPI, REST APIs, PostgreSQL, database design, Alembic",
   ],
   [
-    "Databases & storage",
-    "PostgreSQL, MySQL, MongoDB, IndexedDB, pgvector, Alembic",
+    "Frontend engineering",
+    "React, TypeScript, JavaScript, IndexedDB, Cytoscape.js",
   ],
   [
-    "Tools & testing",
-    "Git, GitHub, Docker, Linux, CI/CD, Pytest, Vitest, Playwright",
+    "Engineering tools",
+    "Git, Docker, Linux, CI/CD, Pytest, Vitest, Playwright",
   ],
   [
-    "AI & ML",
-    "Scikit-learn, natural language processing, SVM, ensemble learning",
+    "CS fundamentals",
+    "Data structures and algorithms, OOP, operating systems, DBMS, computer networks",
   ],
   [
-    "Core computer science",
-    "Data structures & algorithms, OOP, operating systems, DBMS, computer networks",
+    "Additional exposure",
+    "Machine learning, NLP, scikit-learn, SVM, ensemble learning, C++, SQL, MySQL, MongoDB, pgvector, Tree-sitter",
   ],
 ];
 export const leetcode = "https://leetcode.com/u/Omika13/";

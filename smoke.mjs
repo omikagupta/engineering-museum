@@ -45,7 +45,7 @@ try {
       console.log(width, path);
       assert.equal((await p.goto(path)).status(), 200);
       assert.equal(new URL(p.url()).pathname, path);
-      if (width === 1440) assert.equal((await p.reload()).status(), 200);
+      assert.equal((await p.reload()).status(), 200);
       await p.evaluate(() => document.fonts.ready);
       assert.equal(await p.locator("h1").count(), 1);
       assert.equal(
@@ -54,6 +54,29 @@ try {
         path,
       );
       titles.add(await p.title());
+      assert(
+        await p.locator('meta[name="description"]').getAttribute("content"),
+      );
+      assert(
+        (await p
+          .locator('meta[property="og:title"]')
+          .getAttribute("content")) === (await p.title()),
+      );
+      assert.deepEqual(
+        await p.evaluate(() =>
+          Array.from(document.links)
+            .filter(
+              (a) =>
+                a.pathname === location.pathname &&
+                a.hash &&
+                !document.getElementById(a.hash.slice(1)),
+            )
+            .map((a) => a.hash),
+        ),
+        [],
+      );
+      if (path === "/research")
+        assert.equal(await p.locator(".chart tbody tr").count(), 5);
       for (const href of await p
         .locator("a")
         .evaluateAll((as) => as.map((a) => a.getAttribute("href"))))
@@ -90,13 +113,69 @@ try {
         console.log("overflow", path, width);
         process.exitCode = 1;
       }
-      if (width === 1440) {
+      if (width !== 820) {
         const { violations } = await new AxeBuilder({ page: p })
           .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
           .analyze();
         for (const v of violations)
           console.log(v.id, v.nodes[0].target, v.nodes[0].failureSummary);
         if (violations.length) process.exitCode = 1;
+      }
+      if (path.startsWith("/projects/")) {
+        assert.equal(await p.locator(".contents a").count(), 6);
+        await p.locator('.contents a[href="#demo"]').click();
+        await p.waitForTimeout(width === 820 ? 50 : 850);
+        if (path.endsWith("/repobrain")) {
+          for (const item of await p.locator(".trace summary").all())
+            await item.click();
+          assert(await p.locator(".trace svg").isVisible());
+        } else if (path.endsWith("/signal-check")) {
+          await p.locator("#signals input").first().uncheck();
+          assert.match(await p.locator("#signalResult").innerText(), /Low/);
+          await p.locator("#signals input").last().check();
+          assert.match(
+            await p.locator("#signalResult").innerText(),
+            /Link prompt/,
+          );
+        } else {
+          await p.locator("#payment").selectOption({ index: 1 });
+          assert.match(
+            await p.locator("#matchResult").innerText(),
+            /300.00 short/,
+          );
+          await p.locator("#payment").selectOption({ index: 2 });
+          assert.match(await p.locator("#matchResult").innerText(), /Missing/);
+          for (const [v, expect] of [
+            ["3200.001", "Invalid"],
+            ["3200", "Matched"],
+            ["3200.01", "0.01 over"],
+            ["0", "3200.00 short"],
+          ]) {
+            await p.locator("#settled").fill(v);
+            assert(
+              (await p.locator("#matchResult").innerText()).includes(expect),
+            );
+          }
+        }
+        if (capture && width !== 820)
+          await sharp(await p.screenshot())
+            .resize(Math.min(width, 850))
+            .toFile("../work/demo" + width + path.split("/").pop() + ".jpg");
+        for (const seq of await p.locator(".sequence").all()) {
+          const btn = seq.locator("button").last();
+          await btn.click();
+          assert.equal(
+            await seq.locator("p").textContent(),
+            await btn.getAttribute("data-note"),
+          );
+        }
+        await p.locator("#evidence summary").click();
+        assert((await p.locator(".record").count()) >= 10);
+        assert(
+          await p.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
       }
       await p.locator(".map").click();
       assert(await p.locator("#plan").isVisible());

@@ -1,3 +1,4 @@
+import { Investigation, Contents, Research, Demo } from "./studies";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { writeFileSync } from "node:fs";
@@ -34,7 +35,7 @@ function Links({ i }: { i: number }) {
         GitHub <ArrowUpRight />
       </a>
       <a href={p.demo}>
-        {["Live demo", "Public interface", "Synthetic demo"][i]}{" "}
+        {["Live demo", "Public preview", "Synthetic-data demo"][i]}{" "}
         <ArrowUpRight />
       </a>
     </div>
@@ -42,7 +43,7 @@ function Links({ i }: { i: number }) {
 }
 
 const summary = [
-  "Follow a function from its definition to the files that depend on it, all at one Git commit.",
+  "Find a definition, follow its file’s imports and check the exact source at one Git commit.",
   "Check a message or URL and see which details triggered a warning.",
   "Match payments to settlements and trace discrepancies to the original ledger entries.",
 ];
@@ -196,10 +197,13 @@ function Home() {
         <h1>Omika Gupta</h1>
         <div>
           <p>
-            Computer science student at Chandigarh University, specialising in
-            AI &amp; ML. I’m looking for a software engineering internship.
+            Software engineering student building developer tools, reliable
+            backend systems and applied AI products. Seeking an SDE internship.
           </p>
           <div className="links">
+            <a href="/projects">
+              Projects <ArrowUpRight />
+            </a>
             <a href="/resume">
               Résumé <ArrowUpRight />
             </a>
@@ -209,6 +213,13 @@ function Home() {
           </div>
         </div>
       </section>
+      <div className="quick">
+        <a href="/skills">
+          Java, Python · FastAPI, PostgreSQL · React, TypeScript
+        </a>
+        <a href="/research">IEEE research ↗</a>
+        <a href="/experience">Open source ↗</a>
+      </div>
       <div className="rule">
         <h2>Selected projects</h2>
         <a className="button" href="/projects">
@@ -301,13 +312,67 @@ function Gallery() {
   );
 }
 
-function Diagram({ steps }: { steps: string[] }) {
+const annotations = [
+  [
+    [
+      "A movable branch or tag resolves to one SHA before the file list is read.",
+      "Each selected blob must match the pinned tree before analysis.",
+      "A language-specific grammar parses retained text in a dedicated worker.",
+      "Declarations and resolved imports become nodes and directed edges.",
+    ],
+    [
+      "A completed snapshot includes source, analysis and a versioned identity.",
+      "The local database writes the validated snapshot as a transaction.",
+      "The graph view reads stored nodes and edges and draws a neighbourhood.",
+    ],
+  ],
+  [
+    [
+      "The anonymous API accepts message text or a URL.",
+      "The scanner checks normalized phrases and lexical URL features.",
+      "Every matching rule produces a code, explanation and weight.",
+      "The sum of the weights determines a low, review or high band.",
+    ],
+    [
+      "SpaPhish examples are separated by year and deduplicated.",
+      "Three TF-IDF classifiers are compared using a separate calibration and selection split.",
+      "The frozen candidate is scored on reused Spanish email and external cohorts. No inference is enabled.",
+    ],
+  ],
+  [
+    [
+      "The private API stages a batch in the authenticated workspace.",
+      "Validate fields, amounts and references again when committing.",
+      "Look up settlements by payment ID and check count before currency or value.",
+      "Missing, duplicate, currency and amount discrepancies require separate review.",
+    ],
+    [
+      "The recorded exception anchors the investigation.",
+      "Use the underlying payment and settlement evidence for comparison.",
+      "The resulting explanation must refer to supported records.",
+    ],
+  ],
+];
+function Diagram({ steps, i, j }: { steps: string[]; i: number; j: number }) {
   return (
-    <ol className="diagram">
-      {steps.map((f) => (
-        <li key={f}>{f}</li>
-      ))}
-    </ol>
+    <div className="sequence">
+      <ol className="diagram">
+        {steps.map((f, k) => (
+          <li key={f}>
+            <button
+              data-note={annotations[i][j][k]}
+              aria-pressed={k === 0}
+              aria-controls={"stage" + j}
+            >
+              {f}
+            </button>
+          </li>
+        ))}
+      </ol>
+      <p id={"stage" + j} aria-live="polite">
+        {annotations[i][j][0]}
+      </p>
+    </div>
   );
 }
 function Architecture({ i }: { i: number }) {
@@ -336,12 +401,13 @@ function Architecture({ i }: { i: number }) {
     ["Reconciliation", "Investigation"],
   ];
   return (
-    <section className="architecture">
+    <section className="architecture" id="system">
       <h2>System architecture</h2>
+      <p>Select a step to inspect the data flow.</p>
       {chains[i].map((steps, j) => (
         <div key={j}>
           <small>{labels[i][j]}</small>
-          <Diagram steps={steps} />
+          <Diagram steps={steps} i={i} j={j} />
         </div>
       ))}
       <p>{projects[i].design}</p>
@@ -359,6 +425,7 @@ function Note({ i }: { i: number }) {
       <h1>{p.title}</h1>
       <p>{summary[i]}</p>
       <Links i={i} />
+      <div className="scope">{p.status}</div>
     </div>
   );
   const workflow = (
@@ -381,10 +448,14 @@ function Note({ i }: { i: number }) {
         {["Analysis scope", "Offline evaluation", "Validation and testing"][i]}
       </h2>
       <p>{p.result}</p>
+      <a className="sourceJump" href="#evidence">
+        Check the evidence ↓
+      </a>
     </section>
   );
   return (
     <div className={"note n" + i}>
+      <Contents />
       <a className="back" href={"/projects#room" + i}>
         ← Projects
       </a>
@@ -398,6 +469,7 @@ function Note({ i }: { i: number }) {
             {workflow}
             <Plate i={0} lazy />
           </div>
+          <Demo i={0} />
           <Architecture i={0} />
           {outcomes}
         </>
@@ -408,6 +480,7 @@ function Note({ i }: { i: number }) {
             <Plate i={1} />
             {workflow}
           </div>
+          <Demo i={1} />
           <div className="split">
             <Architecture i={1} />
             {outcomes}
@@ -417,6 +490,7 @@ function Note({ i }: { i: number }) {
         <>
           {heading}
           <Plate i={2} />
+          <Demo i={2} />
           <div className="split">
             {workflow}
             {outcomes}
@@ -424,12 +498,12 @@ function Note({ i }: { i: number }) {
           <Architecture i={2} />
         </>
       )}
+      <Investigation i={i} />
       <dl className="spec">
         {[
-          ["Design decision", p.goal + " " + p.lesson],
-          ["Security and limits", p.limit],
+          ["Lesson learned", p.lesson],
+
           ["Technology", p.stack],
-          ["Availability", p.status],
         ].map(([k, v]) => (
           <div key={k}>
             <dt>{k}</dt>
@@ -454,13 +528,13 @@ const profiles = (
 const degree =
   "Chandigarh University, Punjab · B.Tech in Computer Science & Engineering (AI & ML) · Aug 2024 – Jun 2028 (expected) · CGPA 8.63/10";
 const experience =
-  "I fixed edge cases in API routes and database queries. I also containerized application services with Docker and optimized build layer caching.";
+  "Work focused on API route edge cases, database queries and Docker layer caching.";
 function CV() {
   return (
     <div className="cv">
       <div className="print">{download}</div>
       <h1>Omika Gupta</h1>
-      <strong>Software Engineering Intern</strong> ·{" "}
+      <strong>Software Engineering Internship Candidate</strong> ·{" "}
       <a href={"mailto:" + email}>{email}</a> · {profiles}
       <h2>Education</h2>
       {degree}
@@ -484,8 +558,8 @@ function CV() {
             {
               [
                 "Built commit-pinned static analysis, dependency graphs, source citations and guided code search with Web Workers and IndexedDB.",
-                "Built explainable screening, session management, CSRF protection and encrypted recovery.",
-                "Built CSV ingestion, anomaly investigation and evidence-linked reports with Argon2id, email verification and rate limiting.",
+                "Built rule-based screening and evaluated experimental text classifiers offline.",
+                "Built CSV validation, payment reconciliation and evidence-linked reports.",
               ][i]
             }{" "}
             {p.result}
@@ -493,15 +567,36 @@ function CV() {
         </div>
       ))}
       <h2>Research &amp; certifications</h2>
-      <a href={ieee}>{paper}</a> · IEEE ICICIS, Pune, September 2026. Combined
-      wearable and smartphone features with a stacking ensemble (89.6% accuracy,
-      88.1% F1).
+      <a href={ieee}>{paper}</a> · IEEE ICICIS, Pune, September 2026. Co-author.
+      Table V reports 89.6% accuracy and 88.1% F1 for stacking.{" "}
       <p>
         <strong>IBM</strong> · {certs}
       </p>
     </div>
   );
 }
+const skillExamples: Record<string, string[]> = {
+  "Primary languages": [
+    "/projects/razorrecon#implementation",
+    "Python decimal comparison",
+  ],
+  "Backend engineering": [
+    "/projects/razorrecon#decisions",
+    "Transaction design",
+  ],
+  "Frontend engineering": [
+    "/projects/repobrain#system",
+    "Browser architecture",
+  ],
+  "Engineering tools": [
+    "/projects/razorrecon#checks",
+    "CI and browser testing",
+  ],
+  "Additional exposure": [
+    "/projects/signal-check#implementation",
+    "NLP evaluation",
+  ],
+};
 function Wing({ i }: { i: number }) {
   const title = [
     "",
@@ -543,50 +638,29 @@ function Wing({ i }: { i: number }) {
               Computational Intelligent System (ICICIS) · Pune, India ·
               September 8–11
             </p>
-            <h3>What can a wearable add?</h3>
+            <h3>Why measure physiology?</h3>
             <p>
-              Phone activity describes how someone uses social media. Wearables
-              add a second perspective by measuring physiological responses. Our
-              study investigated whether combining these signals could help
-              classify stress.
+              Time spent online gives little information about a person’s
+              response to what they see. This study aligned wrist sensor
+              readings with social media exposure and classified stress at three
+              levels.
             </p>
-            <Diagram
-              steps={[
-                "Wearable physiology + smartphone behaviour",
-                "Preprocess signals",
-                "Fuse features",
-                "Stack classifiers",
-              ]}
-            />
-            <p>
-              We combined the processed signals into one set of features. A
-              stacking ensemble then learned how to combine predictions from
-              multiple classifiers.
-            </p>
-            <div className="metrics">89.6% accuracy　 ·　 88.1% F1</div>
-            <p>
-              These figures describe the study evaluation. They do not establish
-              clinical performance.
-            </p>
-            <a href={ieee} className="button">
-              Read on IEEE Xplore <ArrowUpRight />
-            </a>
+            <Research />
           </>
         ) : i === 3 ? (
           <>
             <small>January — March 2026</small>
             <h2>Elite Coders Winter of Code</h2>
-            <p className="lead">Open Source Contributor</p>
-            <h3>API routes and queries</h3>
+            <p className="lead">Open Source Contributor · Résumé-reported</p>
+            <p>{experience}</p>
             <p>
-              I contributed fixes to repository issues involving API route edge
-              cases and database queries.
+              My later project work applies these skills to CSV imports,
+              persistent storage and reproducible deployments.
             </p>
-            <h3>Repeatable builds</h3>
-            <p>
-              I packaged application services in Docker containers and optimized
-              how the build reused cached layers.
-            </p>
+            <a className="button" href="/projects/razorrecon#implementation">
+              RazorRecon implementation <ArrowUpRight />
+            </a>
+            <br />
             <a className="button" href={github}>
               GitHub profile <ArrowUpRight />
             </a>
@@ -597,16 +671,17 @@ function Wing({ i }: { i: number }) {
               {skills.map(([k, v]) => (
                 <div key={k}>
                   <dt>{k}</dt>
-                  <dd>{v}</dd>
+                  <dd>
+                    {v}
+                    {skillExamples[k] && (
+                      <a className="example" href={skillExamples[k][0]}>
+                        {skillExamples[k][1]} ↗
+                      </a>
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>
-            <p>
-              See the tools in use in{" "}
-              <a href="/projects/repobrain">RepoBrain</a>,{" "}
-              <a href="/projects/signal-check">Signal Check</a> and{" "}
-              <a href="/projects/razorrecon">RazorRecon AI</a>.
-            </p>
           </>
         ) : (
           <>

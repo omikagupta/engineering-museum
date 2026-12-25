@@ -127,3 +127,69 @@ if (track) {
   if (/^#room[012]$/.test(location.hash)) active = Number(location.hash.at(-1));
   refresh();
 }
+const signals = document.querySelector("#signals");
+if (signals) {
+  const updateSignals = () => {
+    const [rush, link] = signals.querySelectorAll("input");
+    const score = Number(rush.checked) + Number(link.checked);
+    select("#signalResult").textContent =
+      (rush.checked ? "Urgent — " : "") +
+      "The museum reading group meets tomorrow." +
+      (link.checked ? " Click here for the calendar." : "") +
+      "\n\n" +
+      (rush.checked ? "Time pressure +1. " : "") +
+      (link.checked ? "Link prompt +1. " : "") +
+      (score
+        ? "Review recommended · " + score + " point" + (score > 1 ? "s" : "")
+        : "Low · no matching indicators in this example.");
+  };
+  signals.addEventListener("change", updateSignals);
+  updateSignals();
+}
+const payment = document.querySelector<HTMLSelectElement>("#payment");
+if (payment) {
+  const input = document.querySelector<HTMLInputElement>("#settled")!;
+  const paise = (s: string) => {
+    const [whole, part = ""] = s.split(".");
+    return BigInt(whole + part.padEnd(2, "0"));
+  };
+  const reconcile = () => {
+    const value = input.value,
+      out = select("#matchResult");
+    if (value === "") {
+      out.textContent = "Missing settlement · no amount to compare";
+      return;
+    }
+    if (!/^[0-9]{1,16}(?:\.[0-9]{1,2})?$/.test(value)) {
+      out.textContent =
+        "Invalid amount · enter a non-negative value with up to two decimal places";
+      return;
+    }
+    const d = paise(payment.value) - paise(value),
+      a = d < 0n ? -d : d;
+    out.textContent =
+      d === 0n
+        ? "Matched · no variance"
+        : "Amount mismatch · INR " +
+          a / 100n +
+          "." +
+          String(a % 100n).padStart(2, "0") +
+          (d > 0n ? " short" : " over");
+  };
+  payment.onchange = () => {
+    input.value = ["8500.00", "12150.00", ""][payment.selectedIndex];
+    reconcile();
+  };
+  input.oninput = reconcile;
+  reconcile();
+}
+document.querySelectorAll<HTMLElement>(".sequence").forEach((seq) => {
+  const buttons = seq.querySelectorAll<HTMLButtonElement>("button");
+  buttons.forEach(
+    (b) =>
+      (b.onclick = () => {
+        buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        seq.querySelector("p")!.textContent = b.dataset.note!;
+      }),
+  );
+});
