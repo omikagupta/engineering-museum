@@ -76,3 +76,31 @@ Audit on 24 December 2026. Links pin source and relevant suites. CI totals are h
 * RepoBrain browser imports and the prepared Tomli graph have different edge vocabularies. Benchmarks are single observations.
 * [IEEE paper](https://ieeexplore.ieee.org/document/11780942) checked from the original PDF. Tables II–III describe the cohort and features, Table V the model metrics and Table VI the inconsistent confusion matrix. No per-author task breakdown or detailed smartphone feature vector was found.
 * Education, skills, certifications and ECWoC dates and work descriptions are résumé-reported. No external ECWoC PR was verified under omikagupta. No merge credit inferred. Original documents are excluded.
+
+## Browser adaptations
+
+The public workspaces run JavaScript locally. Each case includes a landing screen and workspace capture from the public deployment. Test counts below refer to local Node runs of the named files at the linked revisions. No upstream backend results are implied.
+
+### API-Gateway
+
+Method and path lookup, quota, fixture roles, service breaker, product cache, request history and event retry states. Six tests passed. The imported gateway remains credited to Pushpit under MIT.
+
+Run `node --test console/engine.test.mjs` from the corresponding repository root.
+
+[engine.mjs](https://github.com/omikagupta/API-Gateway/blob/1c448eacad5f9fad040b653de318bb51782c1f71/console/engine.mjs) · [engine.test.mjs](https://github.com/omikagupta/API-Gateway/blob/1c448eacad5f9fad040b653de318bb51782c1f71/console/engine.test.mjs) · [app.mjs](https://github.com/omikagupta/API-Gateway/blob/1c448eacad5f9fad040b653de318bb51782c1f71/console/app.mjs) · [README.md](https://github.com/omikagupta/API-Gateway/blob/1c448eacad5f9fad040b653de318bb51782c1f71/README.md) · [LICENSE](https://github.com/omikagupta/API-Gateway/blob/1c448eacad5f9fad040b653de318bb51782c1f71/LICENSE)
+
+### distributed-crawler
+
+FIFO batches, seen set, depth, status records and a single retry. Five tests passed. With fixtures.atlas, budget 30 and depth 3, call createRun for workers 1 through 6 and step until done. Observed ticks were 10, 6, 5, 4, 4, 4. All indexed seven pages. The imported Go project remains credited to Pushpit under MIT.
+
+Run `node --test lab/engine.test.mjs` from the corresponding repository root.
+
+[engine.mjs](https://github.com/omikagupta/distributed-crawler-/blob/d00d5bb18e2175cfecec2d53dbc8cb68a277b4cb/lab/engine.mjs) · [engine.test.mjs](https://github.com/omikagupta/distributed-crawler-/blob/d00d5bb18e2175cfecec2d53dbc8cb68a277b4cb/lab/engine.test.mjs) · [app.mjs](https://github.com/omikagupta/distributed-crawler-/blob/d00d5bb18e2175cfecec2d53dbc8cb68a277b4cb/lab/app.mjs) · [README.md](https://github.com/omikagupta/distributed-crawler-/blob/d00d5bb18e2175cfecec2d53dbc8cb68a277b4cb/README.md) · [LICENSE](https://github.com/omikagupta/distributed-crawler-/blob/d00d5bb18e2175cfecec2d53dbc8cb68a277b4cb/LICENSE)
+
+### ATLAS-OS
+
+Four-note lexical search, templated replies and plans, browser task storage and policy fixture comparison. Six tests passed. Policy branching was inspected in the workspace source separately. Concept credit goes to Pushpit1. Permission is reported in the adaptation notes. The upstream licence was not established.
+
+Run `node --test tests/demo.test.mjs` from the corresponding repository root.
+
+[logic.js](https://github.com/omikagupta/ATLAS-OS/blob/725641f898f9749d53f3c85d32fb64d00df1bf8c/assets/logic.js) · [demo.test.mjs](https://github.com/omikagupta/ATLAS-OS/blob/725641f898f9749d53f3c85d32fb64d00df1bf8c/tests/demo.test.mjs) · [workspace.js](https://github.com/omikagupta/ATLAS-OS/blob/725641f898f9749d53f3c85d32fb64d00df1bf8c/assets/workspace.js) · [README.md](https://github.com/omikagupta/ATLAS-OS/blob/725641f898f9749d53f3c85d32fb64d00df1bf8c/README.md)

@@ -1,3 +1,4 @@
+import { adaptations, source } from "./adaptations";
 import React from "react";
 import { projects, github, linkedin, paper } from "./projects";
 import { evidence } from "./evidence";
@@ -212,15 +213,16 @@ const timeline = [
     "Résumé-reported work on API edge cases, database queries and Docker layer caching.",
     "experience",
   ],
-  ["Aug – Oct 2026", "Signal Check", work[1], "projects/signal-check"],
+  ["Aug – Oct 2026", "RazorRecon AI", work[2], "projects/razorrecon"],
   [
     "8–11 Sep 2026",
     "ICICIS · Pune",
     "Co-authored a study of wearable signals during social media use.",
     "research",
   ],
-  ["Sep – Nov 2026", "RazorRecon AI", work[2], "projects/razorrecon"],
+  ["Sep – Nov 2026", "Signal Check", work[1], "projects/signal-check"],
   ["Oct – Dec 2026", "RepoBrain V2", work[0], "projects/repobrain"],
+  ["Dec 2026", "API Gateway", adaptations[0].work, "projects/api-gateway"],
   [
     "Further study",
     "Engineering lab",
@@ -301,6 +303,19 @@ export function NewRoom({ i, degree }: { i: number; degree: string }) {
               </div>
             </div>
           ))}
+          {adaptations.map((p, k) => (
+            <div key={p.slug} className="lineup">
+              <h2>
+                <a href={"/projects/" + p.slug}>{p.title} ↗</a>
+              </h2>
+              <div>
+                <p>{p.scope}</p>
+                <a href={p.demo}>Live demo ↗</a> ·{" "}
+                <a href={source(k, p.engine)}>Implementation ↗</a> ·{" "}
+                <a href={source(k, p.tests)}>Tests ↗</a>
+              </div>
+            </div>
+          ))}
         </>
       ) : i === 2 ? (
         <>
@@ -374,6 +389,12 @@ export function NewRoom({ i, degree }: { i: number; degree: string }) {
               </div>
             </div>
           ))}
+          <p>
+            <a href="/projects">
+              Also explore the API Gateway, Distributed Crawler and ATLAS-OS
+              adaptations ↗
+            </a>
+          </p>
           <p>
             <a href="/research">IEEE ICICIS 2026 · Co-author ↗</a>
             <br />

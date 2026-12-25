@@ -1,3 +1,5 @@
+import { collection } from "./projects";
+import { adaptations, source } from "./adaptations";
 import {
   Entrance,
   extra,
@@ -39,14 +41,15 @@ const brand = (
   </a>
 );
 function Links({ i }: { i: number }) {
-  const p = projects[i];
+  const p = collection[i];
   return (
     <div className="links">
       <a href={github + "/" + p.repo}>
         GitHub <ArrowUpRight />
       </a>
       <a href={p.demo}>
-        {["Live demo", "Public preview", "Synthetic-data demo"][i]}{" "}
+        {["Live demo", "Public preview", "Synthetic-data demo"][i] ||
+          "Live demo · simulation"}{" "}
         <ArrowUpRight />
       </a>
     </div>
@@ -62,13 +65,15 @@ function Plate({
   i,
   dark = false,
   lazy = false,
+  workspace = false,
 }: {
   i: number;
   dark?: boolean;
   lazy?: boolean;
+  workspace?: boolean;
 }) {
-  const p = projects[i],
-    src = dark ? "graph" : String(i + 1);
+  const p = collection[i],
+    src = workspace ? "workspace-" + (i + 1) : dark ? "graph" : String(i + 1);
   return (
     <figure>
       <a
@@ -80,20 +85,26 @@ function Plate({
           src={"/" + src + ".webp"}
           srcSet={"/" + src + "-small.webp 640w, /" + src + ".webp 1440w"}
           sizes="(max-width:760px) 92vw, 60vw"
-          alt={p.alt}
+          width={i > 2 ? 1440 : undefined}
+          height={i > 2 ? 960 : undefined}
+          alt={workspace ? adaptations[i - 3].screen : p.alt}
         />
       </a>
       <figcaption>
-        {dark ? "RepoBrain V2 · Tomli dependency graph" : p.alt}
+        {dark
+          ? "RepoBrain V2 · Tomli dependency graph"
+          : workspace
+            ? adaptations[i - 3].screen
+            : p.alt}
         <span>Full size ↗</span>
       </figcaption>
     </figure>
   );
 }
 function Room({ i }: { i: number }) {
-  const p = projects[i];
+  const p = collection[i];
   return (
-    <article id={"room" + i}>
+    <article data-domain={domains[i]} className={"tone" + i} id={"room" + i}>
       <div className="frame">
         <Plate i={i} dark={i === 0} lazy={i > 0} />
       </div>
@@ -102,8 +113,8 @@ function Room({ i }: { i: number }) {
           0{i + 1} / {p.kind}
         </small>
         <h2>{p.title}</h2>
-        <p>{summary[i]}</p>
-        <p className="credit">{work[i]}</p>
+        <p>{summary[i] || p.problem}</p>
+        <p className="credit">{work[i] || adaptations[i - 3].work}</p>
         <div className="stack">{p.stack}</div>
         <a className="button" href={"/projects/" + p.slug}>
           View case study <ArrowRight />
@@ -136,7 +147,7 @@ const names = [
   "Contact",
 ];
 const descriptions = [
-  "Explore three software projects through screenshots, diagrams and engineering case studies.",
+  "Explore six software projects through screenshots, diagrams and engineering case studies.",
   "Chandigarh University computer science student specialising in AI & ML, graduating in 2028.",
   "An IEEE publication on wearable signals and social media use at ICICIS 2026 in Pune.",
   "Résumé-reported experience with API routes, database queries and Docker builds during ECWoC 2026.",
@@ -195,7 +206,7 @@ function Header({ path }: { path: string }) {
           ))}
         </div>
         <small>Case studies</small>
-        {projects.map((p) => (
+        {collection.map((p) => (
           <a key={p.slug} href={"/projects/" + p.slug}>
             {p.title} ↗
           </a>
@@ -252,6 +263,14 @@ function Home() {
     </>
   );
 }
+const domains = [
+  "Developer tools",
+  "Security",
+  "Finance",
+  "Backend",
+  "Distributed",
+  "AI workflows",
+];
 function Gallery() {
   return (
     <>
@@ -279,7 +298,7 @@ function Gallery() {
             />
           </label>
           <div>
-            {["All", "Developer tools", "Security", "Finance"].map((f, i) => (
+            {["All", ...domains].map((f, i) => (
               <button key={f} aria-pressed={i === 0}>
                 {f}
               </button>
@@ -292,7 +311,7 @@ function Gallery() {
               No matching projects. Try a different term or select All.
             </p>
             <div className="track">
-              {projects.map((p, i) => (
+              {collection.map((p, i) => (
                 <Room key={p.slug} i={i} />
               ))}
             </div>
@@ -300,7 +319,7 @@ function Gallery() {
               <button aria-label="Previous project">
                 <ArrowLeft />
               </button>
-              {projects.map((p, i) => (
+              {collection.map((p, i) => (
                 <a key={p.slug} aria-label={p.title} href={"#room" + i}>
                   0{i + 1}
                 </a>
@@ -481,8 +500,7 @@ function Architecture({ i }: { i: number }) {
   );
 }
 function Note({ i }: { i: number }) {
-  const p = projects[i],
-    next = projects[(i + 1) % 3];
+  const p = projects[i];
   const heading = (
     <div className="headline">
       <small>
@@ -592,10 +610,7 @@ function Note({ i }: { i: number }) {
         ))}
       </dl>
       <Links i={i} />
-      <a className="button next" href={"/projects/" + next.slug}>
-        Next project　 {next.title}
-        <ArrowRight />
-      </a>
+      <Neighbours i={i} />
     </div>
   );
 }
@@ -646,6 +661,15 @@ function CV() {
           </p>
         </div>
       ))}
+      <strong>
+        <a href={github + "/API-Gateway"}>API Gateway</a>
+      </strong>{" "}
+      · Dec 2026
+      <p>
+        Permitted adaptation · JavaScript simulation of routing, access
+        policies, caching, circuit breakers and event retries with session
+        traces.
+      </p>
       <h2>Research &amp; certifications</h2>
       <a href={ieee}>{paper}</a> · IEEE ICICIS, Pune, September 2026. Co-author.
       Table V reports 89.6% accuracy and 88.1% F1 for stacking.{" "}
@@ -781,7 +805,7 @@ function Wing({ i }: { i: number }) {
     </section>
   );
 }
-const pages = ["", ...wings, ...projects.map((p) => "projects/" + p.slug)];
+const pages = ["", ...wings, ...collection.map((p) => "projects/" + p.slug)];
 writeFileSync(
   "public/robots.txt",
   "User-agent: *\nAllow: /\nSitemap: " + origin + "/sitemap.xml\n",
@@ -797,12 +821,12 @@ writeFileSync(
 mkdirSync("projects", { recursive: true });
 for (const path of pages) {
   const i = wings.indexOf(path),
-    j = projects.findIndex((p) => "projects/" + p.slug === path);
+    j = collection.findIndex((p) => "projects/" + p.slug === path);
   const title =
-    (projects[j]?.title || names[i] || "Software engineering") +
+    (collection[j]?.title || names[i] || "Software engineering") +
     " — Omika Gupta";
   const desc =
-    projects[j]?.problem ||
+    collection[j]?.problem ||
     descriptions[i] ||
     "Omika Gupta, software engineering internship candidate. Explore developer tools, security, financial software and AI research.";
   const url = origin + "/" + path;
@@ -840,7 +864,11 @@ for (const path of pages) {
               {!path ? (
                 <Home />
               ) : j >= 0 ? (
-                <Note i={j} />
+                j < 3 ? (
+                  <Note i={j} />
+                ) : (
+                  <Adaptation i={j} />
+                )
               ) : i === 0 ? (
                 <Gallery />
               ) : i >= 7 ? (
@@ -862,5 +890,175 @@ for (const path of pages) {
           </body>
         </html>,
       ),
+  );
+}
+function Neighbours({ i }: { i: number }) {
+  const previous = collection[(i + collection.length - 1) % collection.length],
+    next = collection[(i + 1) % collection.length];
+  return (
+    <div className="neighbours">
+      <a className="previous" href={"/projects/" + previous.slug}>
+        ← Previous project · {previous.title}
+      </a>
+      <a className="button next" href={"/projects/" + next.slug}>
+        Next project · {next.title}
+        <ArrowRight />
+      </a>
+    </div>
+  );
+}
+function Adaptation({ i }: { i: number }) {
+  const k = i - 3,
+    p = adaptations[k];
+  return (
+    <div className={"adapt tone" + i}>
+      <a className="back" href={"/projects#room" + i}>
+        ← Projects
+      </a>
+      <div className="arrivalCase">
+        <div>
+          <small>
+            0{i + 1}　/　{p.kind} · Adaptation
+          </small>
+          <h1>{p.title}</h1>
+          <p>{p.problem}</p>
+          <Links i={i} />
+          <div className="stack">{p.stack}</div>
+        </div>
+        <div className="mount">
+          <Plate i={i} />
+        </div>
+      </div>
+      <div className="scopePair">
+        <div>
+          <small>Adaptation work</small>
+          <p>{p.work}</p>
+        </div>
+        <div>
+          <small>Public demo</small>
+          <p>{p.scope}</p>
+        </div>
+      </div>
+      <section className="routeMap">
+        <h2>
+          {
+            [
+              "Inside a request",
+              "One scheduling round",
+              "From question to citation",
+            ][k]
+          }
+        </h2>
+        <p>Select a stage to follow the data through the browser.</p>
+        <div className="sequence">
+          <ol className="diagram">
+            {p.steps.map(([label, n], j) => (
+              <li key={label}>
+                <button
+                  aria-pressed={j === 0}
+                  data-note={n}
+                  aria-controls="explanation"
+                >
+                  {label}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <p id="explanation" aria-live="polite">
+            {p.steps[0][1]}
+          </p>
+        </div>
+      </section>
+      <div className="inspection">
+        <Plate i={i} workspace lazy />
+        <div>
+          <small>Workspace walkthrough</small>
+          <h2>
+            {
+              [
+                "Follow a cache hit",
+                "Compare worker slots",
+                "Inspect a source",
+              ][k]
+            }
+          </h2>
+          <p>{p.exercise}</p>
+          <a href={p.demo + "workspace/"}>Open workspace ↗</a>
+        </div>
+      </div>
+      {k === 1 && (
+        <section className="rounds">
+          <h2>Where concurrency stops helping</h2>
+          <p>
+            Documentation fixture · depth 3 · budget 30. Each run indexed seven
+            pages. Beyond four slots, dependencies between rounds still limit
+            how early work becomes available.
+          </p>
+          {[10, 6, 5, 4, 4, 4].map((ticks, n) => (
+            <div key={n}>
+              <span>
+                {n + 1} {n ? "slots" : "slot"}
+              </span>
+              <span style={{ width: ticks * 10 + "%" }} />
+              <span>{ticks} ticks</span>
+            </div>
+          ))}
+          <small>Local simulation · scheduler ticks, not elapsed time</small>
+        </section>
+      )}
+      <div className="lineup">
+        <h2>Design trade-off</h2>
+        <div>
+          <p>{p.decision}</p>
+          <p>{p.limit}</p>
+        </div>
+      </div>
+      <div className="lineup" id="evidence">
+        <h2>Engineering evidence</h2>
+        <div>
+          <p>
+            {p.proof} These checks passed locally against revision{" "}
+            {p.sha.slice(0, 8)}. Vercel serves the static{" "}
+            {["console", "lab", "workspace"][k]}.
+          </p>
+          <div className="actions">
+            {[
+              [p.engine, "Core logic"],
+              [p.ui, "Interface"],
+              [p.tests, "Test suite"],
+              ["README.md", "Project notes"],
+            ].map(([path, name]) => (
+              <a key={path} href={source(k, path)}>
+                {name} ↗
+              </a>
+            ))}
+          </div>
+          <p>
+            {k === 2 ? (
+              <>
+                Concept credit · Pushpit1’s ATLAS-OS. The repository records
+                reported permission for the adaptation. The upstream licence
+                remains unconfirmed. This static implementation excludes the
+                original backend.
+              </>
+            ) : (
+              <>
+                The upstream {k === 0 ? "Node.js gateway" : "Go crawler"} is
+                credited to Pushpit. The adaptation retains the original{" "}
+                <a href={source(k, "LICENSE")}>
+                  MIT licence and copyright notice ↗
+                </a>
+                .
+              </>
+            )}
+          </p>
+        </div>
+      </div>
+      <div className="lineup">
+        <small>Recruiter takeaway</small>
+        <p>{p.lesson}</p>
+      </div>
+      <Neighbours i={i} />
+    </div>
   );
 }

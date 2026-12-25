@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import tailwind from "@tailwindcss/vite";
-import { projects } from "./projects.ts";
+import { collection as projects } from "./projects.ts";
 export default defineConfig({
   plugins: [tailwind()],
   build: {

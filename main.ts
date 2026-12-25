@@ -39,7 +39,7 @@ if (track) {
   let active = 0,
     filter = 0,
     grid = false,
-    visible = [0, 1, 2];
+    visible = rooms.map((_, i) => i);
   function press(list: HTMLElement[], index: number) {
     list.forEach((b, i) => b.setAttribute("aria-pressed", String(i === index)));
   }
@@ -57,7 +57,7 @@ if (track) {
     visible = [];
     rooms.forEach((r, i) => {
       const match =
-        (!filter || filter === i + 1) &&
+        (!filter || filters[filter].textContent === r.dataset.domain) &&
         r
           .textContent!.toLowerCase()
           .includes(search.value.trim().toLowerCase());
@@ -124,7 +124,8 @@ if (track) {
     }
   };
   window.addEventListener("resize", () => show(active));
-  if (/^#room[012]$/.test(location.hash)) active = Number(location.hash.at(-1));
+  if (/^#room[0-9]+$/.test(location.hash))
+    active = Number(location.hash.slice(5));
   refresh();
 }
 const signals = document.querySelector("#signals");

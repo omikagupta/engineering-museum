@@ -12,7 +12,16 @@ const capture = !process.env.SITE && process.env.CAPTURE;
 const browser = await chromium.launch({
   channel: process.env.CI ? undefined : "chrome",
 });
+const cases = [
+  "repobrain",
+  "signal-check",
+  "razorrecon",
+  "api-gateway",
+  "distributed-crawler",
+  "atlas-os",
+].map((s) => "/projects/" + s);
 const paths = [
+  ...cases.slice(3),
   "/journey",
   "/lab",
   "/command-center",
@@ -58,6 +67,12 @@ try {
         path,
       );
       titles.add(await p.title());
+      if (path === "/resume") {
+        const cv = await p.locator(".cv").innerText();
+        assert.match(cv, /Signal Check\s*· Sep – Nov 2026/);
+        assert.match(cv, /RazorRecon AI\s*· Aug – Oct 2026/);
+        assert(cv.includes("API Gateway"));
+      }
       assert(
         await p.locator('meta[name="description"]').getAttribute("content"),
       );
@@ -133,7 +148,7 @@ try {
         .evaluateAll((as) => as.map((a) => a.getAttribute("href"))))
         links.add(href);
       if (
-        capture &&
+        !process.env.SITE &&
         process.env.PRINT_CV &&
         width === 1440 &&
         path === "/resume"
@@ -173,6 +188,39 @@ try {
         if (violations.length) process.exitCode = 1;
       }
       if (path.startsWith("/projects/")) {
+        const index = cases.indexOf(path);
+        assert.equal(
+          await p.locator(".previous").getAttribute("href"),
+          cases[(index + 5) % 6],
+        );
+        assert.equal(
+          await p.locator(".next").getAttribute("href"),
+          cases[(index + 1) % 6],
+        );
+        if (index >= 3) {
+          for (const b of await p.locator(".sequence button").all()) {
+            await b.focus();
+            await b.press("Enter");
+            assert.equal(
+              await p.locator("#explanation").innerText(),
+              await b.getAttribute("data-note"),
+            );
+          }
+          assert.equal(await p.locator(".adapt figure img").count(), 2);
+          await p.locator(".inspection").scrollIntoViewIfNeeded();
+          await p.waitForFunction(() =>
+            Array.from(document.querySelectorAll(".adapt img")).every(
+              (i) => i.naturalWidth > 0,
+            ),
+          );
+          assert(
+            await p.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          );
+        }
+      }
+      if (cases.slice(0, 3).includes(path)) {
         assert.equal(await p.locator(".contents a").count(), 6);
         await p.locator('.contents a[href="#demo"]').click();
         await p.waitForTimeout(width === 820 ? 50 : 850);
@@ -240,6 +288,14 @@ try {
     await p.locator('#plan a[href="/"]').click();
     await p.locator(".rule .button").click();
     await p.waitForURL("**/projects");
+    assert.equal(await p.locator("article").count(), 6);
+    for (const [i, a] of (await p.locator("article .button").all()).entries())
+      assert.equal(await a.getAttribute("href"), cases[i]);
+    for (const b of (await p.locator(".filters button").all()).slice(1)) {
+      await b.click();
+      assert.equal(await p.locator("article:visible").count(), 1);
+    }
+    await p.locator(".filters button").first().click();
     const search = p.locator("input");
     await search.fill("FastAPI");
     assert.equal(await p.locator("article:visible").count(), 2);
@@ -301,7 +357,7 @@ try {
   assert.equal((await pdf.body()).subarray(0, 4).toString(), "%PDF");
   const p = await ctx.newPage();
   await p.goto("/projects");
-  assert.equal(await p.locator("article").count(), 3);
+  assert.equal(await p.locator("article").count(), 6);
   console.log("Complete", process.exitCode || 0);
 } finally {
   await browser.close();

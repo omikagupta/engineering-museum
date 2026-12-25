@@ -14,7 +14,14 @@ const routes = new Map(
     "recruiter",
   ].map((k) => [k, "/" + k]),
 );
-for (const slug of ["repobrain", "razorrecon", "signal-check"])
+for (const slug of [
+  "repobrain",
+  "razorrecon",
+  "signal-check",
+  "api-gateway",
+  "distributed-crawler",
+  "atlas-os",
+])
   routes.set("open " + slug, "/projects/" + slug);
 const commands = ["help", "clear", ...routes.keys()],
   past: string[] = [];

@@ -1,3 +1,4 @@
+import { adaptations } from "./adaptations.ts";
 export const github = "https://github.com/omikagupta";
 export const projects = [
   {
@@ -107,3 +108,5 @@ export const paper =
 export const ieee = "https://ieeexplore.ieee.org/document/11780942";
 export const linkedin = "https://www.linkedin.com/in/omika-gupta-7b3409321/";
 export const email = "omika1321gupta@gmail.com";
+
+export const collection = [...projects, ...adaptations];
