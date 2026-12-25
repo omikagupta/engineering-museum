@@ -13,6 +13,10 @@ const browser = await chromium.launch({
   channel: process.env.CI ? undefined : "chrome",
 });
 const paths = [
+  "/journey",
+  "/lab",
+  "/command-center",
+  "/recruiter",
   "/resume",
   "/",
   "/projects",
@@ -35,7 +39,7 @@ try {
       reducedMotion: width === 820 ? "reduce" : "no-preference",
     });
     const p = await context.newPage();
-    p.setDefaultTimeout(10000);
+    p.setDefaultTimeout(25000);
     p.on("pageerror", (e) => {
       console.log(e);
       process.exitCode = 1;
@@ -75,6 +79,53 @@ try {
         ),
         [],
       );
+      if (path === "/command-center") {
+        const cmd = p.locator("#cmd");
+        await cmd.fill("help");
+        await cmd.press("Enter");
+        await p.waitForFunction(() =>
+          document
+            .querySelector("#response")
+            .textContent.includes("open signal-check"),
+        );
+        await cmd.fill("unknown");
+        await cmd.press("Enter");
+        assert.match(await p.locator("#response").innerText(), /Unknown/);
+        await cmd.press("ArrowUp");
+        assert.equal(await cmd.inputValue(), "unknown");
+        await cmd.fill("open rep");
+        await cmd.press("Tab");
+        assert.equal(await cmd.inputValue(), "open repobrain");
+        await cmd.press("Enter");
+        await p.waitForURL("**/projects/repobrain");
+        await p.goBack();
+      }
+      if (path === "/research" || path.endsWith("repobrain")) {
+        const group = p.locator(".sequence").first();
+        await group.locator("button").last().click();
+        assert.equal(
+          await group.locator("p").innerText(),
+          await group.locator("button").last().getAttribute("data-note"),
+        );
+      }
+      if (path === "/skills")
+        await p.locator(".network summary").last().click();
+      if (path === "/lab") await p.locator("main summary").first().click();
+      if (path.endsWith("razorrecon")) {
+        await p.locator("#batch button").click();
+        assert.match(
+          await p.locator("#batch output").innerText(),
+          /Invalid precision/,
+        );
+      }
+      if (path.endsWith("signal-check")) {
+        await p.selectOption("#preset", "prompt");
+        assert.equal(
+          await p.locator("#signalResult mark").innerText(),
+          "Click here",
+        );
+        await p.selectOption("#preset", "rush");
+      }
       if (path === "/research")
         assert.equal(await p.locator(".chart tbody tr").count(), 5);
       for (const href of await p
@@ -162,6 +213,8 @@ try {
             .resize(Math.min(width, 850))
             .toFile("../work/demo" + width + path.split("/").pop() + ".jpg");
         for (const seq of await p.locator(".sequence").all()) {
+          if (!(await seq.isVisible()))
+            await seq.locator("..").locator("summary").click();
           const btn = seq.locator("button").last();
           await btn.click();
           assert.equal(
@@ -229,7 +282,9 @@ try {
     return res.headers()["content-type"]?.split(";")[0];
   }
   for (const l of links)
-    if (l.endsWith(".webp")) {
+    if (l === "/tomli-license.txt")
+      assert.equal((await imageContext.request.get(l)).status(), 200);
+    else if (l.endsWith(".webp")) {
       const res = await contextImage(l);
       assert.equal(res, "image/webp");
     } else if (l.startsWith("/") && !l.endsWith(".pdf"))

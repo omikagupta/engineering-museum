@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://omika-engineering-museum.vercel.app/sitemap.xml

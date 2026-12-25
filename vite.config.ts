@@ -7,6 +7,10 @@ export default defineConfig({
     rollupOptions: {
       input: [
         "index",
+        "journey",
+        "command-center",
+        "lab",
+        "recruiter",
         "projects",
         "about",
         "research",

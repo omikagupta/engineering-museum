@@ -1,3 +1,4 @@
+import { Explorer, Pipeline } from "./exhibits";
 import React from "react";
 import { evidence } from "./evidence";
 import { projects, github, ieee } from "./projects";
@@ -283,133 +284,174 @@ const steps = [
 ];
 export function Demo({ i }: { i: number }) {
   return (
-    <section className="lab" id="demo">
-      <small>
-        {["Prepared sample", "Fictional message", "Synthetic records"][i]}
-      </small>
-      <h2>
-        {
-          [
-            "Trace a Tomli import",
-            "What triggered the warning?",
-            "Reconcile a payment",
-          ][i]
-        }
-      </h2>
-      {i === 0 ? (
-        <>
-          <p>
-            This is a replay of the shipped Tomli data. The browser is not
-            fetching a repository or running a new parser here.
-          </p>
-          <div className="trace">
-            {steps.map(([label, title, explanation], j) => (
-              <details key={label} name="trace" open={j === 0}>
-                <summary>
-                  0{j + 1}　{label}
-                </summary>
-                <div>
-                  <strong>{title}</strong>
-                  <p>{explanation}</p>
-                  {j === 3 && (
-                    <svg
-                      viewBox="0 0 470 135"
-                      role="img"
-                      aria-label="tomli._parser imports tomli._re and tomli._types"
-                    >
-                      <g fill="none" stroke="currentColor" strokeWidth="1.5">
-                        <path d="M157 67H217V29H298m-9 -6 9 6-9 6M217 67V105H298m-9 -6 9 6-9 6" />
-                      </g>
-                      <g fill="currentColor" fontSize="19">
-                        <text x="4" y="73">
-                          tomli._parser
-                        </text>
-                        <text x="310" y="35">
-                          tomli._re
-                        </text>
-                        <text x="310" y="111">
-                          tomli._types
-                        </text>
-                      </g>
-                    </svg>
-                  )}
-                </div>
-              </details>
-            ))}
-          </div>
-          <div className="joblinks">
-            <a href={evidence[0].records[8].source}>Snapshot JSON ↗</a>
-            <a href="https://github.com/hukkin/tomli/blob/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/src/tomli/_parser.py#L703-L776">
-              Read parse_value ↗
-            </a>
-          </div>
-        </>
-      ) : i === 1 ? (
-        <>
-          <p>
-            The public scanner marked a harmless reading-group reminder for
-            review. Toggle two phrases to inspect a local illustration of the
-            message rules. No text is sent.
-          </p>
-          <fieldset id="signals">
-            <legend>Include in the fictional notice</legend>
+    <>
+      <div className="comparison">
+        <div>
+          <small>Before</small>
+          {
+            [
+              "Search scattered files on a moving branch.",
+              "Decide whether a warning is credible without knowing its cause.",
+              "Scan two ledgers by eye for an unexplained shortfall.",
+            ][i]
+          }
+        </div>
+        <div>
+          <small>After</small>
+          {
+            [
+              "Follow a directed import to its pinned source.",
+              "Inspect the phrases behind a review recommendation.",
+              "Trace a variance back to its payment ID and exact amount.",
+            ][i]
+          }
+        </div>
+      </div>
+      <section className="lab" id="demo">
+        <small>
+          {["Prepared sample", "Fictional message", "Synthetic records"][i]}
+        </small>
+        <h2>
+          {
+            [
+              "Trace a Tomli import",
+              "What triggered the warning?",
+              "Reconcile a payment",
+            ][i]
+          }
+        </h2>
+        {i === 0 ? (
+          <>
+            <p>
+              Choose the shipped Tomli snapshot or a second example from this
+              portfolio. Both are guided excerpts. The browser is not fetching a
+              repository or running a new parser here.
+            </p>
+            <Explorer />
+            <div className="trace">
+              {steps.map(([label, title, explanation], j) => (
+                <details key={label} name="trace" open={j === 0}>
+                  <summary>
+                    0{j + 1}　{label}
+                  </summary>
+                  <div>
+                    <strong>{title}</strong>
+                    <p>{explanation}</p>
+                    {j === 3 && (
+                      <svg
+                        viewBox="0 0 470 135"
+                        role="img"
+                        aria-label="tomli._parser imports tomli._re and tomli._types"
+                      >
+                        <g fill="none" stroke="currentColor" strokeWidth="1.5">
+                          <path d="M157 67H217V29H298m-9 -6 9 6-9 6M217 67V105H298m-9 -6 9 6-9 6" />
+                        </g>
+                        <g fill="currentColor" fontSize="19">
+                          <text x="4" y="73">
+                            tomli._parser
+                          </text>
+                          <text x="310" y="35">
+                            tomli._re
+                          </text>
+                          <text x="310" y="111">
+                            tomli._types
+                          </text>
+                        </g>
+                      </svg>
+                    )}
+                  </div>
+                </details>
+              ))}
+            </div>
+            <div className="joblinks">
+              <a href={evidence[0].records[8].source}>Snapshot JSON ↗</a>
+              <a href="https://github.com/hukkin/tomli/blob/43a86ade8b795c6ef9b4ec53372a607cd1ed426f/src/tomli/_parser.py#L703-L776">
+                Read parse_value ↗
+              </a>
+            </div>
+          </>
+        ) : i === 1 ? (
+          <>
+            <p>
+              The public scanner marked a harmless reading-group reminder for
+              review. Toggle two phrases to inspect a local illustration of the
+              message rules. No text is sent.
+            </p>
             <label>
-              <input type="checkbox" defaultChecked /> Urgent
-            </label>
-            <label>
-              <input type="checkbox" /> Click here
-            </label>
-          </fieldset>
-          <output id="signalResult" aria-live="polite">
-            Urgent — the museum reading group meets tomorrow. Time pressure adds
-            one point. Review recommended.
-          </output>
-          <p>
-            One or two points trigger review. Three or more reach the high band.
-            This two-rule example cannot establish whether a message is safe.
-          </p>
-        </>
-      ) : (
-        <>
-          <p>
-            These INR amounts come from the synthetic preview. Edit the
-            settlement to test exact matching, or leave it blank to model a
-            missing record. The local example assumes a single currency and at
-            most one settlement.
-          </p>
-          <div id="ledger">
-            <label>
-              Payment
-              <select id="payment">
-                <option value="8500.00">PAY-1042 · 8,500.00</option>
-                <option value="12450.00">PAY-1048 · 12,450.00</option>
-                <option value="3200.00">PAY-1053 · 3,200.00</option>
+              Fictional notice{" "}
+              <select id="preset">
+                <option value="rush">Urgent reminder</option>
+                <option value="prompt">Calendar invitation</option>
+                <option value="plain">Plain reminder</option>
+                <option value="custom" disabled>
+                  Custom
+                </option>
               </select>
             </label>
-            <label>
-              Settlement (INR)
-              <input
-                id="settled"
-                type="text"
-                inputMode="decimal"
-                maxLength={20}
-                defaultValue="8500.00"
-              />
-            </label>
-          </div>
-          <output aria-live="polite" id="matchResult">
-            Matched · no variance
-          </output>
-          <p>
-            Try 8500.001 for a rejected amount. Missing is different from zero.
-            This example uses integer paise. The Python backend uses Decimal.
-          </p>
-        </>
-      )}
-      <noscript>
-        Use the linked application for the interactive version.
-      </noscript>
-    </section>
+            <fieldset id="signals">
+              <legend>Include in the fictional notice</legend>
+              <label>
+                <input type="checkbox" defaultChecked /> Urgent
+              </label>
+              <label>
+                <input type="checkbox" /> Click here
+              </label>
+            </fieldset>
+            <output id="signalResult" aria-live="polite">
+              Urgent — the museum reading group meets tomorrow. Time pressure
+              adds one point. Review recommended.
+            </output>
+            <p>
+              One or two points trigger review. Three or more reach the high
+              band. This two-rule example cannot establish whether a message is
+              safe.
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              The first three payment examples use synthetic preview data. Row
+              1054 adds a deliberately invalid settlement. Select a payment
+              below the report and edit its settlement to test exact matching,
+              or leave it blank to model a missing record. The local example
+              assumes a single currency and at most one settlement.
+            </p>
+            <div id="batch"></div>
+            <div id="ledger">
+              <label>
+                Payment
+                <select id="payment">
+                  <option value="8500.00">PAY-1042 · 8,500.00</option>
+                  <option value="12450.00">PAY-1048 · 12,450.00</option>
+                  <option value="3200.00">PAY-1053 · 3,200.00</option>
+                </select>
+              </label>
+              <label>
+                Settlement (INR)
+                <input
+                  id="settled"
+                  type="text"
+                  inputMode="decimal"
+                  maxLength={20}
+                  defaultValue="8500.00"
+                />
+              </label>
+            </div>
+            <output aria-live="polite" id="matchResult">
+              Matched · no variance
+            </output>
+            <p>
+              Try 8500.001 for a rejected amount. Missing is different from
+              zero. This example uses integer paise. The Python backend uses
+              Decimal.
+            </p>
+          </>
+        )}
+        <noscript>
+          Use the linked application for the interactive version.
+        </noscript>
+      </section>
+    </>
   );
 }
 export function Research() {
@@ -431,16 +473,7 @@ export function Research() {
         conductance peaks and means, temperature change and motion variance and
         energy.
       </p>
-      <ol className="diagram">
-        {[
-          "Clean signals",
-          "Combine features",
-          "Fit three learners",
-          "Vote or stack",
-        ].map((s) => (
-          <li key={s}>{s}</li>
-        ))}
-      </ol>
+      <Pipeline />
       <p>
         Logistic regression, a support vector machine and a random forest
         supplied complementary predictions. Voting averaged weighted

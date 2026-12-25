@@ -1,3 +1,14 @@
+import {
+  Entrance,
+  extra,
+  titles,
+  descriptions2,
+  NewRoom,
+  Network,
+  work,
+  takeaway,
+} from "./rooms";
+import { evidence } from "./evidence";
 import { Investigation, Contents, Research, Demo } from "./studies";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -92,6 +103,7 @@ function Room({ i }: { i: number }) {
         </small>
         <h2>{p.title}</h2>
         <p>{summary[i]}</p>
+        <p className="credit">{work[i]}</p>
         <div className="stack">{p.stack}</div>
         <a className="button" href={"/projects/" + p.slug}>
           View case study <ArrowRight />
@@ -113,6 +125,7 @@ const wings = [
   "resume",
   "contact",
 ];
+wings.push(...extra);
 const names = [
   "Projects",
   "About",
@@ -126,11 +139,13 @@ const descriptions = [
   "Explore three software projects through screenshots, diagrams and engineering case studies.",
   "Chandigarh University computer science student specialising in AI & ML, graduating in 2028.",
   "An IEEE publication on wearable signals and social media use at ICICIS 2026 in Pune.",
-  "Open-source contributions to API routes, database queries and Docker builds during ECWoC 2026.",
+  "Résumé-reported experience with API routes, database queries and Docker builds during ECWoC 2026.",
   "Programming languages, frameworks, databases, testing tools and machine learning techniques.",
   "Read or download Omika Gupta’s software engineering résumé.",
   "Professional email and developer profiles for software engineering opportunities.",
 ];
+names.push(...titles);
+descriptions.push(...descriptions2);
 const dates = ["Oct – Dec 2026", "Sep – Nov 2026", "Aug – Oct 2026"];
 const certs =
   "Generative AI for Software Developers · Python for Data Science, AI & Development";
@@ -148,7 +163,7 @@ function Header({ path }: { path: string }) {
       <header>
         {brand}
         <nav>
-          {wings.map((w, i) => (
+          {wings.slice(0, 7).map((w, i) => (
             <a
               key={w}
               aria-current={path.split("/")[0] === w ? "page" : undefined}
@@ -158,8 +173,8 @@ function Header({ path }: { path: string }) {
             </a>
           ))}
         </nav>
-        <a href="#plan" className="map" aria-label="Menu">
-          Menu
+        <a href="#plan" className="map" aria-label="Floor plan menu">
+          Floor plan
         </a>
       </header>
       <section id="plan" aria-labelledby="guide">
@@ -167,12 +182,12 @@ function Header({ path }: { path: string }) {
           <X />
         </a>
 
-        <h2 id="guide">Menu</h2>
+        <h2 id="guide">Floor plan</h2>
         <div className="rooms">
           {["", ...wings].map((w, i) => (
             <a
               key={w}
-              aria-current={path === w ? "page" : undefined}
+              aria-current={path.split("/")[0] === w ? "page" : undefined}
               href={"/" + w}
             >
               {names[i - 1] || "Home"}
@@ -193,27 +208,9 @@ function Header({ path }: { path: string }) {
 function Home() {
   return (
     <>
-      <section className="intro">
-        <h1>Omika Gupta</h1>
-        <div>
-          <p>
-            Software engineering student building developer tools, reliable
-            backend systems and applied AI products. Seeking an SDE internship.
-          </p>
-          <div className="links">
-            <a href="/projects">
-              Projects <ArrowUpRight />
-            </a>
-            <a href="/resume">
-              Résumé <ArrowUpRight />
-            </a>
-            <a href={github}>
-              GitHub <ArrowUpRight />
-            </a>
-          </div>
-        </div>
-      </section>
+      <Entrance />
       <div className="quick">
+        <a href={github}>GitHub ↗</a>
         <a href="/skills">
           Java, Python · FastAPI, PostgreSQL · React, TypeScript
         </a>
@@ -241,6 +238,13 @@ function Home() {
           ))}
         </div>
       </section>
+      <div className="actions explore">
+        {extra.map((e, i) => (
+          <a key={e} href={"/" + e}>
+            {titles[i]} ↗
+          </a>
+        ))}
+      </div>
       <div className="reading">
         <small>Research　/　IEEE ICICIS 2026</small>
         <a href="/research">{paper} ↗</a>
@@ -353,6 +357,61 @@ const annotations = [
     ],
   ],
 ];
+const mappings = [
+  [
+    [0, 0, 3, 5],
+    [6, 6, 7],
+  ],
+  [
+    [0, 1, 0, 0],
+    [2, 2, 4],
+  ],
+  [
+    [1, 0, 5, 6],
+    [8, 8, 8],
+  ],
+];
+const why = [
+  [
+    [
+      "Pinning prevents branch drift during a read.",
+      "Validation keeps unrelated revisions out of the parser.",
+      "The worker isolates CPU work from input handling.",
+      "Static edges can be inspected without running the code.",
+    ],
+    [
+      "A version key keeps revisions separate.",
+      "Atomic writes avoid partially saved graphs.",
+      "A local view reduces visual clutter.",
+    ],
+  ],
+  [
+    [
+      "No account is needed for the preview.",
+      "Lexical checks avoid contacting a destination.",
+      "Weights let the reader inspect each contribution.",
+      "Bands are review guidance, not probabilities.",
+    ],
+    [
+      "This tests transfer across time.",
+      "Separate calibration reduces selection leakage.",
+      "A weak transfer result can block a release.",
+    ],
+  ],
+  [
+    [
+      "Staging allows review before persistence.",
+      "Rechecking protects the write boundary.",
+      "A duplicate has no unique amount to compare.",
+      "Keeping exceptions separate preserves the reason for review.",
+    ],
+    [
+      "An ID gives the report a stable reference.",
+      "Underlying rows let a reviewer verify the amount.",
+      "Citation checks constrain generated explanations.",
+    ],
+  ],
+];
 function Diagram({ steps, i, j }: { steps: string[]; i: number; j: number }) {
   return (
     <div className="sequence">
@@ -360,7 +419,8 @@ function Diagram({ steps, i, j }: { steps: string[]; i: number; j: number }) {
         {steps.map((f, k) => (
           <li key={f}>
             <button
-              data-note={annotations[i][j][k]}
+              data-source={evidence[i].records[mappings[i][j][k]].source}
+              data-note={annotations[i][j][k] + " " + why[i][j][k]}
               aria-pressed={k === 0}
               aria-controls={"stage" + j}
             >
@@ -370,8 +430,14 @@ function Diagram({ steps, i, j }: { steps: string[]; i: number; j: number }) {
         ))}
       </ol>
       <p id={"stage" + j} aria-live="polite">
-        {annotations[i][j][0]}
+        {annotations[i][j][0] + " " + why[i][j][0]}
       </p>
+      <a
+        className="sourceJump"
+        href={evidence[i].records[mappings[i][j][0]].source}
+      >
+        Inspect this step ↗
+      </a>
     </div>
   );
 }
@@ -425,6 +491,11 @@ function Note({ i }: { i: number }) {
       <h1>{p.title}</h1>
       <p>{summary[i]}</p>
       <Links i={i} />
+      <div className="credit">
+        My work · {work[i]}
+        <br />
+        {p.stack}
+      </div>
       <div className="scope">{p.status}</div>
     </div>
   );
@@ -501,7 +572,16 @@ function Note({ i }: { i: number }) {
       <Investigation i={i} />
       <dl className="spec">
         {[
+          ["Recruiter takeaway", takeaway[i]],
           ["Lesson learned", p.lesson],
+          [
+            "Next investigation",
+            [
+              "Measure how rendering time changes with graph density at a fixed file count.",
+              "Evaluate a frozen classifier once on fresh, independently collected data before reconsidering release.",
+              "Compare per-payment lookups with a batched query while preserving duplicate detection.",
+            ][i],
+          ],
 
           ["Technology", p.stack],
         ].map(([k, v]) => (
@@ -667,6 +747,7 @@ function Wing({ i }: { i: number }) {
           </>
         ) : i === 4 ? (
           <>
+            <Network />
             <dl>
               {skills.map(([k, v]) => (
                 <div key={k}>
@@ -701,6 +782,18 @@ function Wing({ i }: { i: number }) {
   );
 }
 const pages = ["", ...wings, ...projects.map((p) => "projects/" + p.slug)];
+writeFileSync(
+  "public/robots.txt",
+  "User-agent: *\nAllow: /\nSitemap: " + origin + "/sitemap.xml\n",
+);
+writeFileSync(
+  "public/sitemap.xml",
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    pages
+      .map((p) => "<url><loc>" + origin + "/" + p + "</loc></url>")
+      .join("") +
+    "</urlset>",
+);
 mkdirSync("projects", { recursive: true });
 for (const path of pages) {
   const i = wings.indexOf(path),
@@ -739,6 +832,7 @@ for (const path of pages) {
               }
             />
             <link rel="stylesheet" href="/style.css" />
+            <link rel="stylesheet" href="/extension.css" />
           </head>
           <body>
             <Header path={path} />
@@ -749,6 +843,8 @@ for (const path of pages) {
                 <Note i={j} />
               ) : i === 0 ? (
                 <Gallery />
+              ) : i >= 7 ? (
+                <NewRoom i={i - 7} degree={degree} />
               ) : i === 5 ? (
                 <CV />
               ) : (

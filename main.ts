@@ -132,7 +132,8 @@ if (signals) {
   const updateSignals = () => {
     const [rush, link] = signals.querySelectorAll("input");
     const score = Number(rush.checked) + Number(link.checked);
-    select("#signalResult").textContent =
+    const msg = select("#signalResult");
+    msg.textContent =
       (rush.checked ? "Urgent — " : "") +
       "The museum reading group meets tomorrow." +
       (link.checked ? " Click here for the calendar." : "") +
@@ -142,7 +143,23 @@ if (signals) {
       (score
         ? "Review recommended · " + score + " point" + (score > 1 ? "s" : "")
         : "Low · no matching indicators in this example.");
+    const parts = msg.textContent.split(/(Urgent|Click here)/);
+    msg.replaceChildren(
+      ...parts.map((x, i) =>
+        i % 2
+          ? Object.assign(document.createElement("mark"), { textContent: x })
+          : x,
+      ),
+    );
   };
+  const preset = document.querySelector<HTMLSelectElement>("#preset")!;
+  preset.onchange = () => {
+    const [a, b] = signals.querySelectorAll("input");
+    a.checked = preset.value === "rush";
+    b.checked = preset.value === "prompt";
+    updateSignals();
+  };
+  signals.addEventListener("change", () => (preset.value = "custom"));
   signals.addEventListener("change", updateSignals);
   updateSignals();
 }
@@ -189,7 +206,11 @@ document.querySelectorAll<HTMLElement>(".sequence").forEach((seq) => {
     (b) =>
       (b.onclick = () => {
         buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        const source = seq.querySelector("a");
+        if (source && b.dataset.source) source.href = b.dataset.source;
         seq.querySelector("p")!.textContent = b.dataset.note!;
       }),
   );
 });
+if (select("#console")) void import("./console");
+if (select("#batch")) void import("./batch");
