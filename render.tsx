@@ -1,7 +1,8 @@
+import { Exhibits, Closing } from "./showcase";
+import { Reel, Lobby, Feature } from "./cinema.tsx";
 import { collection } from "./projects";
 import { adaptations, source } from "./adaptations";
 import {
-  Entrance,
   extra,
   titles,
   descriptions2,
@@ -150,7 +151,7 @@ const descriptions = [
   "Explore six software projects through screenshots, diagrams and engineering case studies.",
   "Chandigarh University computer science student specialising in AI & ML, graduating in 2028.",
   "An IEEE publication on wearable signals and social media use at ICICIS 2026 in Pune.",
-  "Résumé-reported experience with API routes, database queries and Docker builds during ECWoC 2026.",
+  "Open source contributor at Elite Coders Winter of Code, January to March 2026. API route fixes, database queries and Docker builds.",
   "Programming languages, frameworks, databases, testing tools and machine learning techniques.",
   "Read or download Omika Gupta’s software engineering résumé.",
   "Professional email and developer profiles for software engineering opportunities.",
@@ -172,7 +173,13 @@ function Header({ path }: { path: string }) {
         Skip to content
       </a>
       <header>
-        {brand}
+        {path ? (
+          brand
+        ) : (
+          <a className="brand" href="/">
+            Home
+          </a>
+        )}
         <nav>
           {wings.slice(0, 7).map((w, i) => (
             <a
@@ -184,6 +191,16 @@ function Header({ path }: { path: string }) {
             </a>
           ))}
         </nav>
+        {
+          <>
+            <a className="direct" href="/resume">
+              Résumé
+            </a>
+            <a className="direct" href="/recruiter">
+              Recruiter
+            </a>
+          </>
+        }
         <a href="#plan" className="map" aria-label="Floor plan menu">
           Floor plan
         </a>
@@ -219,35 +236,35 @@ function Header({ path }: { path: string }) {
 function Home() {
   return (
     <>
-      <Entrance />
+      <Lobby />
+      <Feature />
+      <Exhibits />
       <div className="quick">
         <a href={github}>GitHub ↗</a>
         <a href="/skills">
           Java, Python · FastAPI, PostgreSQL · React, TypeScript
         </a>
         <a href="/research">IEEE research ↗</a>
-        <a href="/experience">Open source ↗</a>
+        <a href="/experience">Open source experience ↗</a>
       </div>
       <div className="rule">
-        <h2>Selected projects</h2>
+        <h2>Further projects</h2>
         <a className="button" href="/projects">
           All projects <ArrowRight />
         </a>
       </div>
-      <section className="spread" aria-label="Selected case studies">
-        <Plate i={0} dark />
-        <div className="index">
-          {projects.map((p, i) => (
-            <a key={p.slug} href={"/projects/" + p.slug}>
-              <small>0{i + 1}</small>
-              <div>
-                <h3>{p.title}</h3>
-                <p>{summary[i]}</p>
-              </div>
-              <ArrowUpRight />
-            </a>
-          ))}
-        </div>
+      <section className="moreProjects" aria-label="More projects">
+        {[4, 5].map((i) => (
+          <div key={i}>
+            <Plate i={i} lazy />
+            <h3>
+              <a href={"/projects/" + collection[i].slug}>
+                {collection[i].title} ↗
+              </a>
+            </h3>
+            <p>{collection[i].problem}</p>
+          </div>
+        ))}
       </section>
       <div className="actions explore">
         {extra.map((e, i) => (
@@ -260,6 +277,7 @@ function Home() {
         <small>Research　/　IEEE ICICIS 2026</small>
         <a href="/research">{paper} ↗</a>
       </div>
+      <Closing />
     </>
   );
 }
@@ -515,6 +533,25 @@ function Note({ i }: { i: number }) {
         {p.stack}
       </div>
       <div className="scope">{p.status}</div>
+      <p className="credit">
+        {
+          [
+            "Tree-sitter distinguishes imports from comments. Web Workers keep parsing off the interface thread.",
+            "FastAPI returns the rule matches behind each warning. PostgreSQL stores account data in the full service.",
+            "Python Decimal preserves exact amounts. PostgreSQL transactions keep related writes together.",
+          ][i]
+        }{" "}
+        <a className="sourceJump" href={evidence[i].run}>
+          {
+            [
+              "59 Playwright checks passed",
+              "72 backend tests passed",
+              "215 Pytest passes on the security branch",
+            ][i]
+          }{" "}
+          ↗
+        </a>
+      </p>
     </div>
   );
   const workflow = (
@@ -623,7 +660,7 @@ const profiles = (
 const degree =
   "Chandigarh University, Punjab · B.Tech in Computer Science & Engineering (AI & ML) · Aug 2024 – Jun 2028 (expected) · CGPA 8.63/10";
 const experience =
-  "Work focused on API route edge cases, database queries and Docker layer caching.";
+  "I contributed fixes for API route edge cases and database queries, containerized services with Docker and optimized build layer caching.";
 function CV() {
   return (
     <div className="cv">
@@ -706,7 +743,7 @@ function Wing({ i }: { i: number }) {
     "",
     "About",
     "Research",
-    "Open source",
+    "Open source experience",
     "Skills",
     "",
     "Get in touch",
@@ -738,6 +775,11 @@ function Wing({ i }: { i: number }) {
           <>
             <h2>{paper}</h2>
             <p>
+              <strong>Co-author · Published in IEEE Xplore</strong>
+              <br />
+              <a href={ieee}>View the publication ↗</a>
+            </p>
+            <p>
               IEEE · 2026 3rd International Conference on Integration of
               Computational Intelligent System (ICICIS) · Pune, India ·
               September 8–11
@@ -755,18 +797,25 @@ function Wing({ i }: { i: number }) {
           <>
             <small>January — March 2026</small>
             <h2>Elite Coders Winter of Code</h2>
-            <p className="lead">Open Source Contributor · Résumé-reported</p>
-            <p>{experience}</p>
-            <p>
-              My later project work applies these skills to CSV imports,
-              persistent storage and reproducible deployments.
-            </p>
-            <a className="button" href="/projects/razorrecon#implementation">
-              RazorRecon implementation <ArrowUpRight />
+            <p className="lead">Open Source Contributor</p>
+            <ul className="contributions">
+              <li>Helped fix how API routes handled edge cases.</li>
+              <li>Contributed corrections to database queries.</li>
+              <li>
+                Containerized services with Docker and optimized caching to
+                reuse unchanged layers between builds.
+              </li>
+            </ul>
+            <h3 className="personalWork">Personal project work</h3>
+            <a
+              className="button"
+              href="https://github.com/search?q=is%3Apr+author%3Aomikagupta+user%3Aomikagupta+is%3Apublic&amp;type=pullrequests"
+            >
+              Personal project pull requests <ArrowUpRight />
             </a>
             <br />
-            <a className="button" href={github}>
-              GitHub profile <ArrowUpRight />
+            <a className="button" href="/projects/razorrecon#implementation">
+              RazorRecon implementation <ArrowUpRight />
             </a>
           </>
         ) : i === 4 ? (
@@ -857,8 +906,11 @@ for (const path of pages) {
             />
             <link rel="stylesheet" href="/style.css" />
             <link rel="stylesheet" href="/extension.css" />
+            <link rel="stylesheet" href="/cinema.css" />
+            <link rel="stylesheet" href="/night.css" />
           </head>
-          <body>
+          <body className="cinema">
+            {!path && <Reel />}
             <Header path={path} />
             <main id="main">
               {!path ? (
@@ -887,6 +939,7 @@ for (const path of pages) {
               <a href="/contact">Contact</a>
             </footer>
             <script type="module" src="/main.ts" />
+            {!path && <script type="module" src="/cinema.ts" />}
           </body>
         </html>,
       ),
@@ -924,6 +977,16 @@ function Adaptation({ i }: { i: number }) {
           <p>{p.problem}</p>
           <Links i={i} />
           <div className="stack">{p.stack}</div>
+          <p className="techReason">
+            {
+              [
+                "JavaScript simulates requests locally. Session storage retains traces between views.",
+                "A JavaScript Set tracks discovered paths so duplicate links stay out of the queue.",
+                "JavaScript ranks sample notes locally. Browser storage keeps tasks available after a reload.",
+              ][k]
+            }{" "}
+            <a href="#evidence">{[6, 5, 6][k]} local tests passed ↓</a>
+          </p>
         </div>
         <div className="mount">
           <Plate i={i} />
@@ -1010,7 +1073,10 @@ function Adaptation({ i }: { i: number }) {
         <h2>Design trade-off</h2>
         <div>
           <p>{p.decision}</p>
-          <p>{p.limit}</p>
+          <details className="extraNote">
+            <summary>Limitations and next steps</summary>
+            <p>{p.limit}</p>
+          </details>
         </div>
       </div>
       <div className="lineup" id="evidence">

@@ -608,3 +608,18 @@ article:is(.tone3, .tone4, .tone5) h2,
     margin: 3pt 0 6pt;
   }
 }
+.contributions {
+  font-size: clamp(17px, 1.25vw, 22px);
+  max-width: 54ch;
+  margin: 1em 0 2em;
+}
+.contributions li {
+  padding: 1em 0;
+  border-top: 1px solid var(--line);
+}
+.adapt .arrivalCase p.techReason {
+  font-size: 16px;
+}
+.folioBody .personalWork {
+  margin-bottom: 1.25rem;
+}

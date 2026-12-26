@@ -16,7 +16,7 @@ export const adaptations = [
       "Why does the same route return a cached result for one caller and a denial for another?",
     scope:
       "Browser simulation of a Node.js gateway. No credentials, live upstream traffic or broker.",
-    work: "Adapted the gateway into a request console with role fixtures, failure controls and exportable session traces.",
+    work: "I adapted Pushpit’s Node.js gateway into a browser console with simulated roles, failure controls and exportable traces.",
     steps: [
       [
         "Route lookup",
@@ -63,7 +63,7 @@ export const adaptations = [
       "How do you avoid revisiting a page when several paths lead to it, while keeping a crawl within budget?",
     scope:
       "Deterministic browser simulation on fictional sites. The imported Go coordinator, Redis frontier and PostgreSQL index stay offline.",
-    work: "Adapted the scheduling workflow into a step-through lab with a searchable record index and worker comparisons.",
+    work: "I adapted the scheduling workflow from Pushpit’s Go crawler into a browser lab with a searchable index and worker comparisons.",
     steps: [
       [
         "Seed",
@@ -111,7 +111,7 @@ export const adaptations = [
       "How can a reader inspect the source of an assistant answer and review a plan before saving tasks?",
     scope:
       "Local-first browser demo. Keyword search and task editing work locally. Replies, agent plans and model selection use fixtures.",
-    work: "Adaptation work includes recovering the static demo, refining keyboard access and copy, and adding regression tests and release documentation.",
+    work: "I adapted Pushpit1’s workspace concept by recovering the static demo, refining keyboard access and adding regression tests and release notes.",
     steps: [
       [
         "Query",

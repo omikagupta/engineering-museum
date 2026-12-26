@@ -168,11 +168,11 @@ const tests = [
 function Part({ i, row }: { i: number; row: Topic }) {
   const [title, copy, key] = row;
   return (
-    <div className="part">
-      <h3>{title}</h3>
+    <details className="part">
+      <summary>{title}</summary>
       <p>{copy}</p>
       <a href={evidence[i].records[key].source}>Inspect implementation ↗</a>
-    </div>
+    </details>
   );
 }
 export function Investigation({ i }: { i: number }) {

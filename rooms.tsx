@@ -210,7 +210,7 @@ const timeline = [
   [
     "Jan – Mar 2026",
     "Elite Coders Winter of Code",
-    "Résumé-reported work on API edge cases, database queries and Docker layer caching.",
+    "Open Source Contributor · I helped fix API routes and database queries, containerized services and optimized Docker layer caching.",
     "experience",
   ],
   ["Aug – Oct 2026", "RazorRecon AI", work[2], "projects/razorrecon"],
@@ -396,13 +396,16 @@ export function NewRoom({ i, degree }: { i: number; degree: string }) {
             </a>
           </p>
           <p>
-            <a href="/research">IEEE ICICIS 2026 · Co-author ↗</a>
+            <a href="/research">
+              Published in IEEE Xplore · ICICIS 2026 · Co-author ↗
+            </a>
             <br />
             {paper}
           </p>
           <p>
-            <a href="/experience">Elite Coders Winter of Code ↗</a> ·
-            Résumé-reported API, database and Docker work.
+            <a href="/experience">Elite Coders Winter of Code ↗</a> · Open
+            Source Contributor · Jan–Mar 2026. I contributed API and query fixes
+            and improved Docker build caching.
           </p>
         </>
       )}

@@ -67,6 +67,38 @@ try {
         path,
       );
       titles.add(await p.title());
+      if (path === "/") {
+        assert.equal(await p.locator(".feature").count(), 4);
+        for (const [index, code] of [
+          "200",
+          "200",
+          "403",
+          "429",
+          "503",
+        ].entries()) {
+          await p.locator(".switches button").nth(index).click();
+          assert(
+            (await p.locator(".gateway strong").innerText()).includes(code),
+          );
+        }
+        await p.locator(".notice button").last().click();
+        assert.match(await p.locator(".notice p").innerText(), /destination/);
+        for (const [index, text] of [
+          "Matched",
+          "Short",
+          "Missing",
+          "Invalid",
+        ].entries()) {
+          await p.locator(".balances button").nth(index).click();
+          assert(
+            (await p.locator(".balances strong").innerText()).includes(text),
+          );
+        }
+        await p.locator(".graph button").first().click();
+        assert.match(await p.locator("#fileInfo").innerText(), /Package entry/);
+        await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      }
+
       if (path === "/resume") {
         const cv = await p.locator(".cv").innerText();
         assert.match(cv, /Signal Check\s*· Sep – Nov 2026/);
@@ -86,6 +118,7 @@ try {
           Array.from(document.links)
             .filter(
               (a) =>
+                a.origin === location.origin &&
                 a.pathname === location.pathname &&
                 a.hash &&
                 !document.getElementById(a.hash.slice(1)),

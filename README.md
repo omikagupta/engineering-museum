@@ -24,7 +24,7 @@ The public PDF is generated from the résumé page using print styles. When upda
 
 ## Museum 2.0
 
-The floor plan links every wing. /journey records dated milestones, /lab collects investigations, /recruiter is a printable summary and /command-center accepts only predefined navigation commands. console.ts and batch.ts load on demand. The entrance uses SVG with a real screenshot. exhibits.tsx contains two small source walkthroughs and a research pipeline. The Tomli extract carries its MIT notice in public/tomli-license.txt.
+The floor plan links every wing. /journey records dated milestones, /lab collects investigations, /recruiter is a printable summary and /command-center accepts only predefined navigation commands. console.ts and batch.ts load on demand. The entrance uses an original rendered colonnade, a native dialog and a local first-visit flag. cinema.tsx renders the entrance and the prepared Tomli import graph. showcase.tsx contains the request, message and ledger illustrations. cinema.ts handles keyboard-accessible choices and viewport triggers. Run node prototype.mjs after building to test the opening, graph, repeat visits, reduced motion and script-free access. exhibits.tsx contains two small source walkthroughs and a research pipeline. The Tomli extract carries its MIT notice in public/tomli-license.txt.
 
 ## Publishing
 
