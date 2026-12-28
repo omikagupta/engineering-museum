@@ -1,9 +1,9 @@
-# Milestone 1 – approved visual rework
+# Engineering Museum – milestone 2
 
-The three browser plates are 1672 × 941 original generated architectural concepts, encoded as high-quality WebP (quality 91). The entrance and RepoBrain room are the two approved visuals; the corridor is a new matching connecting view. No reference video frames are reused. The rejected low-resolution Blender film is not served.
+The eight browser plates are original generated architectural concepts, encoded as 1672 × 941 high-quality WebP. The approved entrance, corridor and RepoBrain plates remain the same. The five neighboring room concepts use matching light, oak and mouldings, with individual muted wall palettes, frames and real screenshot mounts. No reference video frames are reused.
 
-The scroll path is a reversible, damped image-based dolly with overlapping photographic dissolves; it is **not** a geometrically continuous 3D scene. A genuine virtual camera would require constructing and rendering a single high-resolution 3D environment to match the photographs. No video decoder, WebGL, paid asset, or API is needed for this prototype. The mobile, data-saving, reduced-motion, and no-JavaScript paths present static scenes, while all essential links are native HTML.
+Scroll controls a reversible damped photo-based dolly with overlapping dissolves. It is not a geometrically continuous 3D scene. Only current/adjacent visual layers are visible; near-scene photo decoding is deferred. Mobile, data-saving, reduced-motion and no-JavaScript visitors receive the complete static exhibition sequence. Native links provide direct navigation, résumé, recruiter view, original case studies, demos, GitHub and pinned source evidence.
 
-The RepoBrain artwork overlay is drawn from the four-file Tomli snapshot already documented in the portfolio (43a86ade): __init__.py → _parser.py; _parser.py → _re.py and _types.py; _re.py → _types.py. The actual graph.webp screenshot overlays the photographic frame. The interactive original Feature component below still provides citations and keyboard-accessible source exploration. Other routes are unchanged.
+The artwork is a separately rendered, source-linked diagram, not generated text. RepoBrain uses the four recorded Tomli import relationships. The additional exhibits summarize the existing portfolio's pinned sources: Gateway policy sequence (1c448eac), Signal rules (1ce96030), RazorRecon deterministic matching (2cf36ddb), Crawler scheduling (d00d5bb1) and ATLAS local retrieval/planning fixtures (725641f8). The actual project screenshots already in public/ are placed in the neighboring frames. Source scope and adaptation credit remain visible, and all existing pages/evidence are unchanged.
 
-Production must not be updated without approval.
+The architectural image budget is 2.5 MB for the complete visit. No paid service, WebGL renderer or runtime API is required. Production remains unchanged pending approval.
