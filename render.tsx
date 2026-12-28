@@ -1,5 +1,6 @@
 import { Exhibits, Closing } from "./showcase";
-import { Reel, Lobby, Feature } from "./cinema.tsx";
+import { Reel, Feature } from "./cinema.tsx";
+import { MuseumTour } from "./museum-tour.tsx";
 import { collection } from "./projects";
 import { adaptations, source } from "./adaptations";
 import {
@@ -236,7 +237,7 @@ function Header({ path }: { path: string }) {
 function Home() {
   return (
     <>
-      <Lobby />
+      <MuseumTour />
       <Feature />
       <Exhibits />
       <div className="quick">
@@ -908,6 +909,7 @@ for (const path of pages) {
             <link rel="stylesheet" href="/extension.css" />
             <link rel="stylesheet" href="/cinema.css" />
             <link rel="stylesheet" href="/night.css" />
+            {!path && <link rel="stylesheet" href="/museum-tour.css" />}
           </head>
           <body className="cinema">
             {!path && <Reel />}
@@ -940,6 +942,7 @@ for (const path of pages) {
             </footer>
             <script type="module" src="/main.ts" />
             {!path && <script type="module" src="/cinema.ts" />}
+            {!path && <script type="module" src="/museum-tour.ts" />}
           </body>
         </html>,
       ),

@@ -5,8 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "node smoke.mjs",
-    "build": "tsc && tsx render.tsx && vite build",
-    "dev": "tsx render.tsx && vite"
+    "build": "tsc && node --import tsx render.tsx && vite build",
+    "dev": "node --import tsx render.tsx && vite",
+    "test:tour": "node museum-tour.test.mjs"
   },
   "keywords": [],
   "author": "",

@@ -5,7 +5,9 @@ import sharp from "sharp";
 import assert from "node:assert/strict";
 const server = await preview({ preview: { port: 4280 } });
 const browser = await chromium.launch({
-  channel: process.env.CI ? undefined : "chrome",
+  channel: process.env.BROWSER_PATH || process.env.CI ? undefined : "chrome",
+  executablePath: process.env.BROWSER_PATH || undefined,
+  args: process.env.BROWSER_PATH ? ["--no-sandbox", "--disable-dev-shm-usage"] : undefined,
 });
 const baseURL = process.env.SITE || server.resolvedUrls.local[0];
 try {
@@ -68,7 +70,7 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
-    await p.locator('a[href="#repobrain"]').click();
+    await p.locator("#repobrain").scrollIntoViewIfNeeded();
     await p.waitForTimeout(width === 820 ? 100 : 3100);
     await capture("exhibit");
     for (const b of await p.locator(".graph button").all()) {

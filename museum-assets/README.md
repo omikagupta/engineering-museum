@@ -1,0 +1,9 @@
+# Cinematic Museum — milestone 1
+
+The entrance, doorway, and RepoBrain room are **one original Blender scene**, not stock gallery photos or a clip of the supplied reference. Camera position, orientation and focal length are keyed in `render.py`. The original reference is not distributed. The materials and lettering are procedural; no external asset purchases or runtime APIs are required. The graph depicts four import edges in the existing prepared Tomli snapshot (`43a86ade`), not function-call edges. The existing accessible HTML graph, source link, and all project pages remain intact.
+
+Render the three stills from the repository root with `blender -b -t 8 --python museum-assets/render.py -- stills`. Render the contiguous 60-frame path with `blender -b -t 8 --python museum-assets/render.py`. The optimized static deliverables are stored in `public/museum/`. The motion is scroll-scrubbed (not autoplay); the video is an original pre-render from one continuous spatial path, rather than real-time WebGL. This choice avoids a heavy 3D runtime and allows static previews for reduced motion, mobile, failed decode, and no JavaScript. The normal source-backed graph below the tour retains its own animation and keyboard interaction. Browser codec support determines WebM or MP4. Browser test executable can be overridden with BROWSER_PATH.
+
+Production stays unchanged until approval. The prototype only changes the homepage museum entrance; later exhibitions and case studies are untouched. Local image paths in this repository are original generated render outputs. Blender render script uses system Liberation Serif or DejaVu Serif for 3D text (not redistributed as a font asset).
+
+The stills and motion frames are denoised offline using Intel Open Image Denoise 2.3.3 (Apache-2.0); the CLI is not distributed with the portfolio. `denoise.py` documents the offline workflow. The 60 frames are encoded into 24 fps WebM and MP4, with short GOPs to support seeking.

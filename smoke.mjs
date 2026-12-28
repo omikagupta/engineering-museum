@@ -10,7 +10,9 @@ const server = process.env.SITE
 const base = process.env.SITE || server.resolvedUrls.local[0];
 const capture = !process.env.SITE && process.env.CAPTURE;
 const browser = await chromium.launch({
-  channel: process.env.CI ? undefined : "chrome",
+  channel: process.env.BROWSER_PATH || process.env.CI ? undefined : "chrome",
+  executablePath: process.env.BROWSER_PATH || undefined,
+  args: process.env.BROWSER_PATH ? ["--no-sandbox", "--disable-dev-shm-usage"] : undefined,
 });
 const cases = [
   "repobrain",

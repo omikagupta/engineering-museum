@@ -5,3 +5,5 @@ dist
 *.html
 check.cjs
 *.zip
+
+public/museum/*.png
