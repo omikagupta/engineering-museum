@@ -17,20 +17,20 @@ if(tour){
  const smooth=(n:number)=>{const x=clamp(n);return x*x*(3-2*x)};
  const range=()=>Math.max(1,tour.offsetHeight-stage.offsetHeight);
  const ready=new Set<number>([0]),requested=new Set<number>([0]);
- let active=false,manualStatic=false,raf=0,position=0,target=0,previous=0,scene=-1;
+ let active=false,manualStatic=location.hash.startsWith("#museum-")&&location.hash!=="#museum-tour",raf=0,position=0,target=0,previous=0,scene=-1;
  function preload(i:number){if(i<0||i>=plates.length||requested.has(i))return;requested.add(i);
   const img=photos[i].querySelector<HTMLImageElement>('img:first-child')!;
   img.src=img.dataset.src!;img.decode().then(()=>{ready.add(i);request()}).catch(()=>{requested.delete(i);if(active){manualStatic=true;configure();}});
  }
  function disable(){active=false;tour!.classList.remove('immersive');cancelAnimationFrame(raf);raf=0;previous=0;scene=-1;
-   plates.forEach((p,i)=>{p.style.removeProperty('opacity');p.style.removeProperty('visibility');p.style.removeProperty('clip-path');photos[i].style.removeProperty('transform');});
+   plates.forEach((p,i)=>{p.setAttribute('aria-hidden',String(i!==0));p.style.removeProperty('opacity');p.style.removeProperty('visibility');p.style.removeProperty('clip-path');photos[i].style.removeProperty('transform');});
    pier.hidden=true;panels.forEach(p=>p.hidden=true);delete tour!.dataset.progress;delete tour!.dataset.scene;delete tour!.dataset.transition;label.textContent='Entrance';links.forEach(a=>a.removeAttribute('aria-current'));line.style.transform='';
  }
  function updateTarget(){if(!active)return;target=clamp(-tour!.getBoundingClientRect().top/range());const x=target*(plates.length-1);[Math.floor(x),Math.ceil(x),Math.ceil(x)+1].forEach(preload);request();}
  function request(){if(active&&!raf)raf=requestAnimationFrame(draw);}
  function draw(now:number){
   raf=0;if(!active)return;const dt=previous?Math.min(50,now-previous):16;previous=now;
-  const p=position+(target-position)*(1-Math.exp(-dt/48));
+  const p=position+(target-position)*(1-Math.exp(-dt/58));
   const desired=Math.abs(target-p)<.0005?target:p;
   const f=desired*(plates.length-1),lower=Math.min(plates.length-1,Math.floor(f)),upper=Math.min(plates.length-1,lower+1),local=f-lower;
   [lower,upper,upper+1].forEach(preload);
@@ -44,12 +44,13 @@ if(tour){
    const showIncoming=crossing>0&&upper!==lower;
    plates.forEach((plate,i)=>{
     const visible=(i===lower&&crossing<1)||(i===upper&&showIncoming);
+    plate.setAttribute("aria-hidden",String(!visible));
     plate.style.visibility=visible?'visible':'hidden';
     if(!visible){plate.classList.remove('viewing');return;}
     plate.style.opacity='1';
     plate.style.clipPath=i===upper&&showIncoming&&crossing<1?`inset(0 0 0 ${Math.max(0,Math.min(100,edge))}%)`:'none';
-    if(i===lower){const drift=smooth(local/.64),zoom=i===0?.29:.13;photos[i].style.transform=`translate(-50%,-50%) scale(${1+zoom*drift}) translate(${(i===0?-6:-3)*drift}%,${.35*drift}%)`;}
-    if(i===upper&&showIncoming){const settle=1-smooth((local-.35)/.65);photos[i].style.transform=`translate(-50%,-50%) scale(${1+.12*settle}) translate(${3*settle}%,0)`;}
+    if(i===lower){const drift=smooth(local/.64),zoom=i===0?.20:.09;photos[i].style.transform=`translate(-50%,-50%) scale(${1+zoom*drift}) translate(${(i===0?-4:-2)*drift}%,${.35*drift}%)`;}
+    if(i===upper&&showIncoming){const settle=1-smooth((local-.35)/.65);photos[i].style.transform=`translate(-50%,-50%) scale(${1+.08*settle}) translate(${2*settle}%,0)`;}
    });
    pier.hidden=!moving;
    if(moving)pier.style.transform=`translateX(${(edge-9)/.18}%)`;
@@ -71,6 +72,7 @@ if(tour){
   if(!should){disable();return;}active=true;tour!.classList.add('immersive');position=target=0;scene=-1;preload(1);updateTarget();}
  toggle.addEventListener('click',()=>{manualStatic=!manualStatic;configure();if(manualStatic)tour!.scrollIntoView({behavior:'instant'});});
  links.forEach(a=>a.addEventListener('click',event=>{if(!active)return;event.preventDefault();scrollTo({top:scrollY+tour!.getBoundingClientRect().top+Number(a.dataset.tourStop)*range(),behavior:'smooth'});}));
+ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#museum-')&&location.hash!=='#museum-tour'){manualStatic=true;configure();document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});}});
  window.addEventListener('scroll',updateTarget,{passive:true});window.addEventListener('resize',updateTarget,{passive:true});
  motion.addEventListener('change',configure);narrow.addEventListener('change',configure);connection?.addEventListener('change',configure);configure();document.documentElement.classList.remove('museum-pending');
 }

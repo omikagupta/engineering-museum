@@ -60,9 +60,10 @@ function GalleryArt({scene,suffix,artOnly=false}:{scene:Exhibition,suffix:string
 function Photograph({scene,index,staticView=false}:{scene:MuseumScene,index:number,staticView?:boolean}){
  const variants=['signal-check','distributed-crawler','atlas-os'];
  const src='/museum/'+scene.slug+(variants.includes(scene.slug)?'-refined':'')+'.webp';
+ const mobile=src.replace(".webp","-960.webp");
  const alt=scene.slug==='entrance'?'Ivory museum entrance with Omika Gupta lettering, oak parquet and natural daylight':scene.slug==='corridor'?'Classical gallery connecting the entrance and exhibitions':scene.title+' exhibition in a daylight-filled classical gallery';
  return <div className={staticView?'museum-static-art':'museum-photo'} data-gallery={scene.slug}>
- <img src={staticView||index===0?src:undefined} data-src={!staticView&&index!==0?src:undefined} width="1672" height="941" alt={staticView||index===0?alt:''} loading={staticView?'lazy':undefined} fetchPriority={index===0?'high':undefined}/>
+ <img src={staticView||index===0?src:undefined} srcSet={staticView||index===0?mobile+" 960w, "+src+" 1672w":undefined} sizes={staticView||index===0?"(max-width: 760px) 100vw, 1672px":undefined} decoding={index===0?undefined:"async"} data-src={!staticView&&index!==0?src:undefined} width="1672" height="941" alt={alt} loading={staticView?'lazy':undefined} fetchPriority={index===0?'high':staticView?'low':undefined}/>
  {isExhibition(scene)&&<GalleryArt scene={scene} suffix={staticView?'-static':'-film'}/>}
  </div>;
 }
@@ -73,7 +74,7 @@ export function MuseumTour() {
    <div className="museum-caption">
     <div className="museum-identity"><h1>Omika Gupta</h1><p>Software engineering · Class of 2028 · Seeking an SDE internship</p></div>
     {museums.filter(isExhibition).map(scene=><div key={scene.slug} className="museum-exhibit-links" data-exhibit={scene.slug} hidden><div className="museum-plaque"><span>{scene.title}</span><p>{scene.scope}</p></div><p className="museum-visually-hidden">{scene.explanation}</p><div className="museum-link-row"><ProjectLinks scene={scene}/></div></div>)}
-    <div className="museum-direct"><a href="/resume">Résumé</a><a href="/recruiter">Recruiter view</a></div>
+    <div className="museum-direct"><a href="/resume">Résumé</a><a href="/omika-gupta.pdf" download aria-label="Download résumé PDF">PDF ↓</a><a href="/recruiter">Recruiter view</a></div>
    </div>
    <div className="museum-controls">
     <div className="museum-position"><span data-tour-label>Entrance</span><span className="museum-position-line"><i /></span></div>

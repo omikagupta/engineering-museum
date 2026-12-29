@@ -389,12 +389,11 @@ export function NewRoom({ i, degree }: { i: number; degree: string }) {
               </div>
             </div>
           ))}
-          <p>
-            <a href="/projects">
-              Also explore the API Gateway, Distributed Crawler and ATLAS-OS
-              adaptations ↗
-            </a>
-          </p>
+          <h2 className="recruiter-subheading">Software adaptations</h2>
+          {adaptations.map((p,k)=><div className="lineup" key={p.slug}>
+            <h2><a href={"/projects/"+p.slug}>{p.title} ↗</a></h2>
+            <div><p>{p.work}</p><p>{p.scope}</p><a href={"/projects/"+p.slug+"#evidence"}>Evidence and tests ↗</a> · <a href={source(k,p.engine)}>Implementation ↗</a></div>
+          </div>)}
           <p>
             <a href="/research">
               Published in IEEE Xplore · ICICIS 2026 · Co-author ↗

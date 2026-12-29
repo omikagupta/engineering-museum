@@ -92,3 +92,11 @@ html.museum-pending .museum-caption,html.museum-pending .museum-controls{flex:no
 html.museum-pending .museum-fallback{display:none}
 @media(min-width:1060px){html.museum-pending .museum-caption{height:74px;min-height:74px}html.museum-pending .museum-controls{height:55px;min-height:55px}}
 .museum-pier{left:0;will-change:transform}
+/* Compact editorial controls with generous touch targets on handheld screens. */
+@media(max-width:760px){
+ .museum-tour .museum-controls nav a,.museum-tour .museum-direct a,.museum-tour .museum-skip,.museum-tour .museum-fallback-links>a{min-height:44px;padding-block:4px}
+ .museum-tour .museum-fallback-links{font-size:16px;line-height:1.55}
+ .museum-tour .museum-fallback figcaption{font-size:23px;line-height:1.25}
+ .museum-tour .museum-direct{flex-wrap:wrap}
+}
+@media(min-width:1060px){.museum-tour .museum-direct{gap:10px}.museum-tour .museum-controls nav a{font-size:12px}}

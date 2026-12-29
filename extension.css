@@ -623,3 +623,5 @@ article:is(.tone3, .tone4, .tone5) h2,
 .folioBody .personalWork {
   margin-bottom: 1.25rem;
 }
+.annex3 .recruiter-subheading{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1.3rem;font-family:News,Georgia,serif;font-size:clamp(25px,3vw,42px);font-weight:400}
+.annex3 .lineup div p{margin:0 0 .5em}

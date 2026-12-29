@@ -1,5 +1,5 @@
 import { Exhibits, Closing } from "./showcase";
-import { Reel, Feature } from "./cinema.tsx";
+import { Feature } from "./cinema.tsx";
 import { MuseumTour, CaseArtwork } from "./museum-tour.tsx";
 import { collection } from "./projects";
 import { adaptations, source } from "./adaptations";
@@ -181,7 +181,7 @@ function Header({ path }: { path: string }) {
             Home
           </a>
         )}
-        <nav>
+        <nav aria-label="Primary navigation">
           {wings.slice(0, 7).map((w, i) => (
             <a
               key={w}
@@ -857,9 +857,11 @@ function Wing({ i }: { i: number }) {
   );
 }
 const pages = ["", ...wings, ...collection.map((p) => "projects/" + p.slug)];
+const isPreview = process.env.VERCEL_ENV === "preview";
+const person = {"@type":"Person","@id":origin+"/#person",name:"Omika Gupta",url:origin+"/",sameAs:[github,linkedin],jobTitle:"Software engineering student"};
 writeFileSync(
   "public/robots.txt",
-  "User-agent: *\nAllow: /\nSitemap: " + origin + "/sitemap.xml\n",
+  isPreview ? "User-agent: *\nDisallow: /\n" : "User-agent: *\nAllow: /\nSitemap: " + origin + "/sitemap.xml\n",
 );
 writeFileSync(
   "public/sitemap.xml",
@@ -896,17 +898,22 @@ for (const path of pages) {
             <meta name="description" content={desc} />
             <link rel="canonical" href={url} />
             <link rel="icon" href="/icon.svg" />
-            <meta property="og:type" content="website" />
+            {isPreview && <meta name="robots" content="noindex, nofollow" />}
+            <meta property="og:type" content={j >= 0 ? "article" : "website"} />
+            <meta name="twitter:card" content="summary_large_image" />
+            <meta property="og:site_name" content="Engineering Museum" />
             <meta property="og:title" content={title} />
             <meta property="og:description" content={desc} />
             <meta property="og:url" content={url} />
             <meta
               property="og:image"
               content={
-                origin + (j < 0 ? "/cover.jpg" : "/" + (j + 1) + ".webp")
+                origin + (j < 0 ? "/museum/entrance.webp" : "/" + (j + 1) + ".webp")
               }
             />
-            {!path && <script dangerouslySetInnerHTML={{__html:"if(matchMedia('(min-width:761px) and (prefers-reduced-motion:no-preference)').matches&&!navigator.connection?.saveData){document.documentElement.classList.add('museum-pending');setTimeout(()=>document.documentElement.classList.remove('museum-pending'),2500)}"}} />}
+            <meta property="og:image:alt" content={j < 0 ? "Engineering Museum entrance" : collection[j].title+" project screenshot"} />
+            {(!path || j >= 0) && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org",...(j<0?person:{"@type":"CreativeWork",name:collection[j].title,description:desc,url,about:collection[j].kind,contributor:{"@id":person["@id"]}})}).replace(/</g,"\\u003c")}} />}
+            {!path && <script dangerouslySetInnerHTML={{__html:"if(matchMedia('(min-width:761px) and (prefers-reduced-motion:no-preference)').matches&&!navigator.connection?.saveData&&!(location.hash.startsWith('#museum-')&&location.hash!=='#museum-tour')){document.documentElement.classList.add('museum-pending');setTimeout(()=>document.documentElement.classList.remove('museum-pending'),2500)}"}} />}
             <link rel="stylesheet" href="/style.css" />
             <link rel="stylesheet" href="/extension.css" />
             <link rel="stylesheet" href="/cinema.css" />
@@ -915,7 +922,6 @@ for (const path of pages) {
             {j >= 0 && <link rel="stylesheet" href="/catalogue.css" />}
           </head>
           <body className={j >= 0 ? "cinema catalogue-page" : "cinema"}>
-            {!path && <Reel />}
             <Header path={path} />
             <main id="main">
               {!path ? (
