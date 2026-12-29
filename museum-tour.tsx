@@ -24,7 +24,7 @@ function RepoBrainArt({suffix = "", artOnly=false}: {suffix?: string,artOnly?:bo
       <g className="art-files" textAnchor="middle"><text x="310" y="158">__init__.py</text><text x="310" y="263">_parser.py</text><text x="124" y="375">_re.py</text><text x="496" y="375">_types.py</text></g>
       <text x="310" y="425" className="art-source" textAnchor="middle">Tomli · 43a86ade · File imports</text>
     </svg>
-  </div>{!artOnly&&<img className="museum-shot" src="/graph.webp" alt="" aria-hidden="true" loading="lazy"/>}</>;
+  </div>{!artOnly&&<img className="museum-shot" src="/graph.webp" srcSet="/graph-small.webp 640w, /graph.webp 1440w" sizes="(max-width: 760px) 25vw, 1440px" alt="" aria-hidden="true" loading="lazy" fetchPriority="low"/>}</>;
 }
 
 /** Diagrams are conceptual renderings of the pinned source records, not fabricated measurements. */
@@ -52,7 +52,7 @@ function TechnicalArt({scene,suffix,artOnly=false}:{scene:Exhibition,suffix:stri
    <text x="310" y="81" textAnchor="middle" fontSize="23" fontStyle="italic">{scene.subtitle}</text>
    <path d="M175 96H445" stroke="#b6a080"/>{diagram}
    <text x="310" y="426" textAnchor="middle" fontSize="18" fontStyle="italic">{scene.stamp}</text>
- </svg></div>{!artOnly&&<img className="museum-shot" src={scene.image} alt="" aria-hidden="true" loading="lazy"/>}</>;
+ </svg></div>{!artOnly&&<img className="museum-shot" src={scene.image} srcSet={scene.image.replace(".webp","-small.webp")+" 640w, "+scene.image+" 1440w"} sizes="(max-width: 760px) 25vw, 1440px" alt="" aria-hidden="true" loading="lazy" fetchPriority="low"/>}</>;
 }
 function GalleryArt({scene,suffix,artOnly=false}:{scene:Exhibition,suffix:string,artOnly?:boolean}){
  return scene.slug==='repobrain'?<RepoBrainArt suffix={suffix} artOnly={artOnly}/>:<TechnicalArt scene={scene} suffix={suffix} artOnly={artOnly}/>;
@@ -61,9 +61,10 @@ function Photograph({scene,index,staticView=false}:{scene:MuseumScene,index:numb
  const variants=['signal-check','distributed-crawler','atlas-os'];
  const src='/museum/'+scene.slug+(variants.includes(scene.slug)?'-refined':'')+'.webp';
  const mobile=src.replace(".webp","-960.webp");
+ const responsive=(scene.slug==='entrance'?'/museum/entrance-768.webp 768w, ':'')+mobile+" 960w, "+src+" 1672w";
  const alt=scene.slug==='entrance'?'Ivory museum entrance with Omika Gupta lettering, oak parquet and natural daylight':scene.slug==='corridor'?'Classical gallery connecting the entrance and exhibitions':scene.title+' exhibition in a daylight-filled classical gallery';
  return <div className={staticView?'museum-static-art':'museum-photo'} data-gallery={scene.slug}>
- <img src={staticView||index===0?src:undefined} srcSet={staticView||index===0?mobile+" 960w, "+src+" 1672w":undefined} sizes={staticView||index===0?"(max-width: 760px) 100vw, 1672px":undefined} decoding={index===0?undefined:"async"} data-src={!staticView&&index!==0?src:undefined} width="1672" height="941" alt={alt} loading={staticView?'lazy':undefined} fetchPriority={index===0?'high':staticView?'low':undefined}/>
+ <img src={staticView||index===0?src:undefined} srcSet={staticView||index===0?responsive:undefined} sizes={staticView||index===0?"(max-width: 760px) 100vw, 1672px":undefined} decoding={index===0?undefined:"async"} data-src={!staticView&&index!==0?src:undefined} width="1672" height="941" alt={alt} loading={staticView?'lazy':undefined} fetchPriority={index===0?'high':staticView?'low':undefined}/>
  {isExhibition(scene)&&<GalleryArt scene={scene} suffix={staticView?'-static':'-film'}/>}
  </div>;
 }

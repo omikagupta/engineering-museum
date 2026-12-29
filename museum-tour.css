@@ -100,3 +100,7 @@ html.museum-pending .museum-fallback{display:none}
  .museum-tour .museum-direct{flex-wrap:wrap}
 }
 @media(min-width:1060px){.museum-tour .museum-direct{gap:10px}.museum-tour .museum-controls nav a{font-size:12px}}
+/* Static and reduced-motion visitors need only the entrance in the film layer.
+   Hide the other duplicated film plates before layout and keep the separate
+   static gallery available, avoiding unnecessary image decoding on phones. */
+.museum-tour:not(.immersive) .museum-plate:not([data-plate="0"]){display:none}
