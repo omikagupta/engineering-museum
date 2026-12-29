@@ -61,3 +61,34 @@ body.cinema .museum-tour .museum-controls nav a[aria-current="step"]{color:#3545
 .museum-tour .museum-fallback-links>a{display:inline-flex;align-items:center;min-height:32px;margin-right:14px}
 .museum-visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 @media(max-width:760px){.museum-tour .museum-controls nav a,.museum-tour .museum-direct a,.museum-tour .museum-skip{min-height:32px}.museum-tour .museum-fallback-links>a{min-height:40px}}
+/* Foreground architectural occlusion, rather than translucent photographs. */
+.museum-pier{position:absolute;top:-3%;bottom:-3%;width:18%;z-index:5;pointer-events:none;background:#9a8d75 url('/museum/corridor.webp') left center/auto 100% no-repeat;box-shadow:inset -8px 0 16px #382d2670,8px 0 18px #302b2428;clip-path:polygon(1% 0,94% 0,100% 100%,0 100%);will-change:left}
+.museum-pier[hidden]{display:none}
+.museum-options{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
+.museum-options button{font:inherit;font-size:12px;min-height:26px;color:#353a2c;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.museum-options button[hidden]{display:none}
+.museum-tour .museum-controls nav{gap:7px 12px}
+.museum-tour .museum-caption{gap:14px}
+.museum-tour .museum-link-row{gap:5px 12px}
+.museum-tour .museum-plate.viewing .museum-art [data-art-edge]{animation:art-arrival .7s ease-out both}
+@keyframes art-arrival{from{stroke-opacity:.35}to{stroke-opacity:1}}
+@media(prefers-reduced-motion:reduce){.museum-tour .museum-plate.viewing .museum-art [data-art-edge]{animation:none}}
+@media(max-width:760px){.museum-options{width:100%}}
+/* Individually measured inner frame bounds in the new, distinct galleries. */
+[data-gallery="signal-check"]{--art-x:41.03%;--art-y:18.69%;--art-w:39.95%;--art-h:46.5%;--shot-x:22.15%;--shot-y:35.46%;--shot-w:14.95%;--shot-h:19.32%}
+[data-gallery="distributed-crawler"]{--art-x:30.5%;--art-y:26.75%;--art-w:34.55%;--art-h:35.45%;--shot-x:69.14%;--shot-y:40.55%;--shot-w:15.31%;--shot-h:18.47%}
+[data-gallery="atlas-os"]{--art-x:23.45%;--art-y:18.69%;--art-w:39.12%;--art-h:43.95%;--shot-x:67.45%;--shot-y:36.94%;--shot-w:17.2%;--shot-h:22.5%}
+.museum-art.art-signal-check svg{fill:#34484d}
+.museum-art.art-distributed-crawler svg{fill:#3a493a}
+.museum-art.art-razorrecon svg{fill:#674638}
+.museum-art.art-atlas-os svg{fill:#544432}
+/* Stable desktop caption and navigation dimensions during scene changes. */
+@media(min-width:1060px){.museum-tour.immersive .museum-caption{height:74px;min-height:74px}.museum-tour.immersive .museum-controls{height:55px;min-height:55px}}
+/* Set the eligible desktop stage's dimensions before the module executes. */
+html.museum-pending .museum-tour{height:790vh}
+html.museum-pending .museum-stage{display:flex;flex-direction:column;height:100svh;position:sticky;top:0;z-index:2}
+html.museum-pending .museum-screen{height:auto;flex:1;min-height:0}
+html.museum-pending .museum-caption,html.museum-pending .museum-controls{flex:none}
+html.museum-pending .museum-fallback{display:none}
+@media(min-width:1060px){html.museum-pending .museum-caption{height:74px;min-height:74px}html.museum-pending .museum-controls{height:55px;min-height:55px}}
+.museum-pier{left:0;will-change:transform}

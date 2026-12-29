@@ -1,6 +1,6 @@
 import { Exhibits, Closing } from "./showcase";
 import { Reel, Feature } from "./cinema.tsx";
-import { MuseumTour } from "./museum-tour.tsx";
+import { MuseumTour, CaseArtwork } from "./museum-tour.tsx";
 import { collection } from "./projects";
 import { adaptations, source } from "./adaptations";
 import {
@@ -625,6 +625,7 @@ function Note({ i }: { i: number }) {
           <Architecture i={2} />
         </>
       )}
+      <CaseArtwork slug={p.slug} />
       <Investigation i={i} />
       <dl className="spec">
         {[
@@ -905,13 +906,15 @@ for (const path of pages) {
                 origin + (j < 0 ? "/cover.jpg" : "/" + (j + 1) + ".webp")
               }
             />
+            {!path && <script dangerouslySetInnerHTML={{__html:"if(matchMedia('(min-width:761px) and (prefers-reduced-motion:no-preference)').matches&&!navigator.connection?.saveData){document.documentElement.classList.add('museum-pending');setTimeout(()=>document.documentElement.classList.remove('museum-pending'),2500)}"}} />}
             <link rel="stylesheet" href="/style.css" />
             <link rel="stylesheet" href="/extension.css" />
             <link rel="stylesheet" href="/cinema.css" />
             <link rel="stylesheet" href="/night.css" />
-            {!path && <link rel="stylesheet" href="/museum-tour.css" />}
+            {(!path || j >= 0) && <link rel="stylesheet" href="/museum-tour.css" />}
+            {j >= 0 && <link rel="stylesheet" href="/catalogue.css" />}
           </head>
-          <body className="cinema">
+          <body className={j >= 0 ? "cinema catalogue-page" : "cinema"}>
             {!path && <Reel />}
             <Header path={path} />
             <main id="main">
@@ -943,6 +946,7 @@ for (const path of pages) {
             <script type="module" src="/main.ts" />
             {!path && <script type="module" src="/cinema.ts" />}
             {!path && <script type="module" src="/museum-tour.ts" />}
+            {j >= 0 && <script type="module" src="/catalogue.ts" />}
           </body>
         </html>,
       ),
@@ -1005,6 +1009,7 @@ function Adaptation({ i }: { i: number }) {
           <p>{p.scope}</p>
         </div>
       </div>
+      <CaseArtwork slug={collection[i].slug} />
       <section className="routeMap">
         <h2>
           {

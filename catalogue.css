@@ -1,0 +1,47 @@
+/* Exhibition catalogue: warm stock, ink and restrained editorial spacing. */
+html:has(.catalogue-page){background:#f3eee3;color-scheme:light}
+body.cinema.catalogue-page{--ink:#2e2c26;--paper:#f3eee3;--chalk:#e8e0d2;--line:#b9ad99;--wood:#665339;--stone:#d8ccba;background:var(--paper);color:var(--ink)}
+.catalogue-page .direct,.catalogue-page .credit,.catalogue-page .scope,.catalogue-page .still summary,.catalogue-page .part[open] summary{color:#5e503e}
+.catalogue-page.cinema a:hover{color:#54462e}
+.catalogue-page.cinema :focus-visible{outline:3px solid #526443;outline-offset:4px}
+.catalogue-page .headline h1,.catalogue-page .adapt h1{font-weight:400;letter-spacing:-.055em;color:var(--ink)}
+.catalogue-page .headline>small,.catalogue-page .adapt small{color:#665339}
+.catalogue-page .headline p,.catalogue-page .adapt p{color:#443f35}
+.catalogue-page .adapt{--accent:#6a563b;--mount:#e7ddcd}
+.catalogue-page .adapt a:not(.button){color:#5c4a32}
+.catalogue-page .adapt .links a{color:#f7f2e7;background:#5b4b35}
+.catalogue-page .adapt .links a:hover{color:#fff;background:#3c3426}
+.catalogue-page .adapt .sequence button[aria-pressed=true]{color:#fff;background:#5b4b35}
+.catalogue-page .diagram li+li:before{background:var(--paper);color:#604d33}
+.catalogue-page .plate img,.catalogue-page .mount img{border:1px solid #b2a087}
+.catalogue-page .catalogue-artwork{margin:clamp(44px,8vw,104px) 0;padding:clamp(22px,4vw,56px) 0;border-block:1px solid var(--line);scroll-margin-top:20px}
+.catalogue-page .catalogue-kicker{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#665339;margin:0 0 10px}
+.catalogue-page .catalogue-art-intro{max-width:75ch}
+.catalogue-page .catalogue-art-intro h2{font:400 clamp(32px,4.8vw,72px)/1.05 News,Georgia,serif;letter-spacing:-.04em;margin:0 0 16px}
+.catalogue-page .catalogue-source{font-size:13px;color:#61533d}
+.catalogue-page .catalogue-art-layout{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start;gap:clamp(20px,4vw,56px);margin-top:28px}
+.catalogue-page .catalogue-frame{margin:0;min-width:0}
+.catalogue-page .catalogue-frame .museum-art{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:620/445;padding:2.8%;border:8px solid #6e583c;background:#e8d9b9;box-shadow:inset 0 0 0 2px #ad9364,0 2px 5px #4a39282b}
+.catalogue-page .catalogue-frame figcaption{font-size:13px;color:#60513d;margin-top:10px;justify-content:flex-start}
+.catalogue-page .catalogue-repobrain .museum-art{background:#dce4df}
+.catalogue-page .catalogue-signal-check .museum-art{background:#d5dfdc}
+.catalogue-page .catalogue-razorrecon .museum-art{background:repeating-linear-gradient(0deg,#e9d9bd 0 22px,#d2bfa0 23px,#e9d9bd 24px)}
+.catalogue-page .catalogue-distributed-crawler .museum-art{background:#e1e3cc}
+.catalogue-page .catalogue-atlas-os .museum-art{background:#eee1cc}
+.catalogue-page .catalogue-relationships h3{font:400 27px News,Georgia,serif;margin:0 0 9px}
+.catalogue-page .catalogue-relationships p{font-size:15px;line-height:1.5}
+.catalogue-page .catalogue-relationships ol{list-style:decimal;padding-left:1.4em;margin:16px 0}
+.catalogue-page .catalogue-relationships li{padding:2px 0}
+.catalogue-page .catalogue-relationships button{display:block;width:100%;text-align:left;padding:9px 10px;min-height:44px;border-bottom:1px solid #b7aa94;font:inherit;color:#3d382d;cursor:pointer}
+.catalogue-page .catalogue-relationships button[aria-pressed=true]{background:#d5d8c3;color:#303c27;font-weight:650}
+.catalogue-page .catalogue-selection{min-height:3em;font-style:italic;color:#514b3b}
+.catalogue-page .catalogue-frame .selected-edge{stroke:#375e39;stroke-width:5}
+.catalogue-page .catalogue-frame .muted-edge{opacity:.25}
+.catalogue-page .catalogue-frame [data-art-edge]{transition:opacity .2s,stroke-width .2s}
+.catalogue-page .instrument,.catalogue-page .apparatus{background:#e0d7c8;color:var(--ink)}
+.catalogue-page .graphKey,.catalogue-page #fileInfo strong{color:#55432d}
+.catalogue-page .part[open] summary{color:#665339}
+@media(max-width:760px){.catalogue-page .catalogue-art-layout{grid-template-columns:minmax(0,1fr)}.catalogue-page .catalogue-frame .museum-art{border-width:5px}.catalogue-page .catalogue-relationships button{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.catalogue-page .catalogue-frame [data-art-edge]{transition:none}}
+.catalogue-page #ledger select{color:#302b23;background:#e8e0d2}
+.catalogue-page #ledger input{color:#302b23;background:#e8e0d2}
